@@ -24,7 +24,7 @@ export const portfolioProjects: PortfolioProject[] = [
       "A beautiful wedding celebration filled with emotions, traditions, family moments and unforgettable memories.",
 
     coverAlt:
-      "Bride and groom wedding photography by MG Entertainment in Bengaluru",
+      "Bride and groom wedding photography by FotoIndia in Bengaluru",
 
     images: [
       {
@@ -37,7 +37,7 @@ export const portfolioProjects: PortfolioProject[] = [
         alt: "Groom portrait during wedding celebration",
       },
       {
-        alt: "Candid wedding moment captured by MG Entertainment",
+        alt: "Candid wedding moment captured by FotoIndia",
       },
       {
         alt: "Traditional wedding ceremony photography in Bengaluru",
@@ -98,14 +98,14 @@ export const portfolioProjects: PortfolioProject[] = [
       "A maternity photography story celebrating motherhood, love and the beginning of a beautiful new chapter.",
 
     coverAlt:
-      "Maternity photography session by MG Entertainment in Bengaluru",
+      "Maternity photography session by FotoIndia in Bengaluru",
 
     images: [
       {
         alt: "Maternity portrait photography in Bengaluru",
       },
       {
-        alt: "Pregnancy photoshoot by MG Entertainment",
+        alt: "Pregnancy photoshoot by FotoIndia",
       },
       {
         alt: "Maternity couple portrait",
@@ -132,7 +132,7 @@ export const portfolioProjects: PortfolioProject[] = [
       "A lively event captured through candid moments, celebrations, people and the energy of the evening.",
 
     coverAlt:
-      "Event photography by MG Entertainment in Bengaluru",
+      "Event photography by FotoIndia in Bengaluru",
 
     images: [
       {
@@ -151,7 +151,7 @@ export const portfolioProjects: PortfolioProject[] = [
         alt: "Family and friends event photography",
       },
       {
-        alt: "Professional event photography by MG Entertainment",
+        alt: "Professional event photography by FotoIndia",
       },
     ],
   },

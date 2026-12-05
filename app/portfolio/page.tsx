@@ -1,15 +1,69 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { portfolioProjects } from "@/data/portfolio";
+import JsonLd from "@/components/JsonLd";
 
-export const metadata = {
-  title: "Portfolio | MG Entertainment Bengaluru",
-  description:
-    "Explore wedding, pre-wedding, maternity and event photography by MG Entertainment in Bengaluru.",
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: "https://fotoindia.in",
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Portfolio",
+      item: "https://fotoindia.in/portfolio",
+    },
+  ],
 };
+
+export const metadata: Metadata = {
+  title: "Photography Portfolio in Bengaluru",
+  description:
+    "Explore wedding, pre-wedding, maternity and event photography stories captured by FotoIndia in Bengaluru.",
+
+  alternates: {
+    canonical: "/portfolio",
+  },
+
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: "https://fotoindia.in/portfolio",
+    siteName: "FotoIndia",
+    title: "Photography Portfolio in Bengaluru | FotoIndia",
+    description:
+      "Discover wedding photography, pre-wedding shoots, maternity photography and event stories captured by FotoIndia.",
+    images: [
+      {
+        url: "/images/hero.png",
+        width: 1200,
+        height: 630,
+        alt: "FotoIndia photography portfolio",
+      },
+    ],
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Photography Portfolio in Bengaluru | FotoIndia",
+    description:
+      "Explore wedding, pre-wedding and event photography by FotoIndia.",
+    images: ["/images/hero.png"],
+  },
+};
+
 
 export default function PortfolioPage() {
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
+      <JsonLd data={breadcrumbSchema} />
 
       {/* Hero */}
       <section className="bg-[#1d1a17] py-28 text-white">
@@ -25,7 +79,7 @@ export default function PortfolioPage() {
 
           <p className="mt-7 max-w-2xl text-lg leading-8 text-white/65">
             Explore some of the celebrations, people and moments
-            captured by MG Entertainment across Bengaluru.
+            captured by FotoIndia across Bengaluru.
           </p>
 
         </div>

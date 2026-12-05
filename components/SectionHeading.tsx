@@ -16,7 +16,7 @@ export function SectionHeading({
       {eyebrow && (
         <p
           className={`text-sm uppercase tracking-[0.24em] ${
-            light ? "text-white/60" : "text-[var(--accent)]"
+            light ? "text-white/70" : "text-[var(--accent)]"
           }`}
         >
           {eyebrow}
@@ -34,7 +34,7 @@ export function SectionHeading({
       {description && (
         <p
           className={`mt-5 max-w-2xl text-base leading-7 ${
-            light ? "text-white/60" : "text-[var(--muted)]"
+            light ? "text-white/70" : "text-[var(--muted)]"
           }`}
         >
           {description}

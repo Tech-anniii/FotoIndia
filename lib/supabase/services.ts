@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Service, ServiceInput } from "@/lib/cms-types";
+import { assertValidServiceSlug, isValidServiceSlug } from "@/lib/service-slug";
 
 export async function getServices(client: SupabaseClient): Promise<Service[]> {
   const { data, error } = await client
@@ -15,6 +16,8 @@ export async function getServiceBySlug(
   client: SupabaseClient,
   slug: string
 ): Promise<Service | null> {
+  if (!isValidServiceSlug(slug)) return null;
+
   const { data, error } = await client
     .from("services")
     .select("id, title, slug, description, image, alt, featured")
@@ -29,6 +32,8 @@ export async function createService(
   client: SupabaseClient,
   input: ServiceInput
 ): Promise<Service> {
+  assertValidServiceSlug(input.slug);
+
   const { data, error } = await client
     .from("services")
     .insert(input)
@@ -44,6 +49,8 @@ export async function updateService(
   id: string,
   input: ServiceInput
 ): Promise<Service> {
+  assertValidServiceSlug(input.slug);
+
   const { data, error } = await client
     .from("services")
     .update(input)

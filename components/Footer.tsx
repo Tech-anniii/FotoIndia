@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { businessInfo } from "@/lib/site";
 
 export function Footer() {
   return (
@@ -10,9 +11,9 @@ export function Footer() {
           <div>
             <Link
               href="/"
-              className="text-2xl font-semibold tracking-wide"
+              className="inline-flex min-h-11 items-center text-2xl font-semibold tracking-wide"
             >
-              MG <span className="font-light">ENTERTAINMENT</span>
+              FotoIndia
             </Link>
 
             <p className="mt-5 max-w-sm text-sm leading-7 text-white/50">
@@ -23,68 +24,80 @@ export function Footer() {
 
           {/* EXPLORE */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider">
+            <h2 className="text-sm font-semibold uppercase tracking-wider">
               Explore
-            </h3>
+            </h2>
 
-            <div className="mt-5 flex flex-col gap-3 text-sm text-white/55">
-              <Link href="/" className="transition hover:text-white">
+            <nav
+              aria-label="Footer navigation"
+              className="mt-5 flex flex-col gap-3 text-sm text-white/55"
+            >
+              <Link href="/" className="inline-flex min-h-8 items-center transition hover:text-white">
                 Home
               </Link>
 
-              <Link href="/#services" className="transition hover:text-white">
+              <Link href="/#services" className="inline-flex min-h-8 items-center transition hover:text-white">
                 Services
               </Link>
 
-              <Link href="/portfolio" className="transition hover:text-white">
+              <Link href="/portfolio" className="inline-flex min-h-8 items-center transition hover:text-white">
                 Portfolio
               </Link>
 
-              <Link href="/#about" className="transition hover:text-white">
+              <Link href="/#about" className="inline-flex min-h-8 items-center transition hover:text-white">
                 About
               </Link>
 
-              <Link href="/#contact" className="transition hover:text-white">
+              <Link href="/#contact" className="inline-flex min-h-8 items-center transition hover:text-white">
                 Contact
               </Link>
-            </div>
+            </nav>
           </div>
 
           {/* CONTACT */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider">
+            <h2 className="text-sm font-semibold uppercase tracking-wider">
               Contact
-            </h3>
+            </h2>
 
             <div className="mt-5 flex flex-col gap-4 text-sm text-white/55">
 
               <a
-                href="tel:+919845207421"
-                className="transition hover:text-white"
+                href={businessInfo.phone.telephoneUrl}
+                className="inline-flex min-h-8 items-center transition hover:text-white"
               >
-                +91 98452 07421
+                {businessInfo.phone.display}
               </a>
 
               <a
-                href="https://wa.me/919845207421"
+                href={businessInfo.phone.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition hover:text-white"
+                className="inline-flex min-h-8 items-center transition hover:text-white"
               >
                 WhatsApp
               </a>
 
               <p className="max-w-xs leading-6">
-                1134, 3rd Main Road, 2nd Cross Road,
-                Vijayanagar, Bengaluru, Karnataka 560040
+                {businessInfo.address.full}
               </p>
+
+              <a
+                href={businessInfo.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="View FotoIndia on Google Maps (opens in a new tab)"
+                className="inline-flex min-h-8 items-center transition hover:text-white"
+              >
+                View on Google Maps
+              </a>
             </div>
           </div>
         </div>
 
         <div className="mt-14 border-t border-white/10 pt-6">
-          <p className="text-xs text-white/35">
-            © {new Date().getFullYear()} MG Entertainment. All rights reserved.
+          <p className="text-xs text-white/70">
+            © {new Date().getFullYear()} FotoIndia. All rights reserved.
           </p>
         </div>
       </div>

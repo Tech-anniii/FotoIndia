@@ -1,13 +1,16 @@
 import AdminDashboard from "@/components/admin/AdminDashboard";
-import { createClient } from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
+import { getAdminAuthContext, isAdministrator } from "@/lib/supabase/admin";
+import { notFound, redirect } from "next/navigation";
 
 export default async function AdminPage() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
+  const { user, verificationFailed } = await getAdminAuthContext();
 
-  if (!data.user) {
+  if (verificationFailed || !user) {
     redirect("/admin/login");
+  }
+
+  if (!isAdministrator(user)) {
+    notFound();
   }
 
   return <AdminDashboard />;

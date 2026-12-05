@@ -18,23 +18,23 @@ export const services: Service[] = [
     shortTitle: "Weddings",
     description:
       "Capture the magic of your special day with our professional wedding photography and videography services.",
-    heroImage: "/images/hero.jpg",
-    imageAlt: "MG Entertainment wedding photography in Bengaluru",      
+    heroImage: "/images/hero.png",
+    imageAlt: "FotoIndia wedding photography in Bengaluru",
     gallery: [
       {
-        alt: "Bride and groom wedding photography by MG Entertainment",
+        alt: "Bride and groom wedding photography by FotoIndia",
       },
       {
         alt: "Traditional wedding ceremony photography in Bengaluru",
       },
       {
-        alt: "Candid wedding photography by MG Entertainment",
+        alt: "Candid wedding photography by FotoIndia",
       },
       {
         alt: "Wedding couple portrait photography in Bengaluru",
       },
       {
-        alt: "Wedding family photography by MG Entertainment",
+        alt: "Wedding family photography by FotoIndia",
       },
       {
         alt: "Wedding celebration photography in Bengaluru",
@@ -57,15 +57,15 @@ export const services: Service[] = [
     shortTitle: "Pre Wedding",
     description:
       "Creative pre-wedding photography sessions designed to capture the chemistry, emotions and story of every couple.",
-    heroImage: "/images/hero.jpg",
-    imageAlt: "MG Entertainment pre wedding photoshoot in Bengaluru",
+    heroImage: "/images/hero.png",
+    imageAlt: "FotoIndia pre wedding photoshoot in Bengaluru",
 
     gallery: [
       {
         alt: "Pre wedding couple photography in Bengaluru",
       },
       {
-        alt: "Romantic pre wedding photoshoot by MG Entertainment",
+        alt: "Romantic pre wedding photoshoot by FotoIndia",
       },
       {
         alt: "Outdoor pre wedding photography in Bengaluru",
@@ -90,15 +90,15 @@ export const services: Service[] = [
     shortTitle: "Maternity Photography",
     description:
       "Beautiful maternity photography sessions that preserve the special memories of pregnancy and motherhood.",
-    heroImage: "/images/hero.jpg",
-    imageAlt: "MG Entertainment maternity photography in Bengaluru",
+    heroImage: "/images/hero.png",
+    imageAlt: "FotoIndia maternity photography in Bengaluru",
 
     gallery: [
       {
         alt: "Maternity photography session in Bengaluru",
       },
       {
-        alt: "Pregnancy photoshoot by MG Entertainment",
+        alt: "Pregnancy photoshoot by FotoIndia",
       },
       {
         alt: "Maternity couple photography in Bengaluru",
@@ -123,8 +123,8 @@ export const services: Service[] = [
     shortTitle: "Baby Shower",
     description:
       "Capture the joy, emotions and celebrations of your baby shower with professional photography and videography.",
-    heroImage: "/images/hero.jpg",
-    imageAlt: "MG Entertainment baby shower photography in Bengaluru",
+    heroImage: "/images/hero.png",
+    imageAlt: "FotoIndia baby shower photography in Bengaluru",
 
     gallery: [
       {
@@ -134,7 +134,7 @@ export const services: Service[] = [
         alt: "Baby shower couple photography",
       },
       {
-        alt: "Baby shower family photography by MG Entertainment",
+        alt: "Baby shower family photography by FotoIndia",
       },
       {
         alt: "Baby shower event photography",
@@ -156,8 +156,8 @@ export const services: Service[] = [
     shortTitle: "Birthday Photography",
     description:
       "Professional birthday event photography capturing every smile, celebration and unforgettable moment.",
-    heroImage: "/images/hero.jpg",
-    imageAlt: "MG Entertainment birthday photography in Bengaluru",
+    heroImage: "/images/hero.png",
+    imageAlt: "FotoIndia birthday photography in Bengaluru",
 
     gallery: [
       {
@@ -170,7 +170,7 @@ export const services: Service[] = [
         alt: "Birthday cake celebration photography",
       },
       {
-        alt: "Birthday family photography by MG Entertainment",
+        alt: "Birthday family photography by FotoIndia",
       },
     ],
 
@@ -189,15 +189,15 @@ export const services: Service[] = [
     shortTitle: "Events",
     description:
       "Professional photography and videography for corporate events, private celebrations and special occasions.",
-    heroImage: "/images/hero.jpg",
-    imageAlt: "MG Entertainment event photography in Bengaluru",
+    heroImage: "/images/hero.png",
+    imageAlt: "FotoIndia event photography in Bengaluru",
 
     gallery: [
       {
         alt: "Professional event photography in Bengaluru",
       },
       {
-        alt: "Corporate event photography by MG Entertainment",
+        alt: "Corporate event photography by FotoIndia",
       },
       {
         alt: "Event celebration photography",

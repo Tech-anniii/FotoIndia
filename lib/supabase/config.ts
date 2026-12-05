@@ -1,13 +1,24 @@
-function getRequiredEnv(name: "NEXT_PUBLIC_SUPABASE_URL" | "NEXT_PUBLIC_SUPABASE_ANON_KEY") {
-  const value = process.env[name];
-  if (!value) throw new Error(`${name} is not configured.`);
-  return value;
+
+export function getSupabaseUrl(): string {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+  if (!url) {
+    throw new Error(
+      "NEXT_PUBLIC_SUPABASE_URL is missing. Check your .env.local file."
+    );
+  }
+
+  return url.replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
 }
 
-export function getSupabaseUrl() {
-  return getRequiredEnv("NEXT_PUBLIC_SUPABASE_URL").replace(/\/rest\/v1\/?$/, "");
-}
+export function getSupabaseAnonKey(): string {
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-export function getSupabaseAnonKey() {
-  return getRequiredEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  if (!key) {
+    throw new Error(
+      "NEXT_PUBLIC_SUPABASE_ANON_KEY is missing. Check your .env.local file."
+    );
+  }
+
+  return key;
 }

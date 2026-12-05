@@ -38,4 +38,21 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-or-publishable-key
 ```
 
-The admin login uses Supabase Auth. Authenticated users can manage CMS records; anonymous visitors can read public services and gallery content but cannot write. No service-role key is used by the application. The previous browser-localStorage CMS implementation has been removed from the production code path.
+The admin login uses Supabase Auth. Only users with the trusted boolean claim `app_metadata.is_admin: true` can access the dashboard or perform CMS writes. Anonymous visitors can read public services and gallery content. No service-role key is used by the application. The previous browser-localStorage CMS implementation has been removed from the production code path.
+
+### Provisioning an administrator
+
+The application never authorizes from user-editable `user_metadata`. Before applying `supabase/migrations/002_admin_authorization.sql`:
+
+```json
+{ "is_admin": true }
+```
+
+1. Open the correct project in the trusted Supabase Dashboard and go to **Authentication → Users**.
+2. Select the existing legitimate administrator and edit that user's **app metadata**, preserving any existing app-metadata fields while adding the boolean claim above.
+3. Confirm the saved claim is in `app_metadata`, not `user_metadata`.
+4. Ask the administrator to sign out and sign back in so the refreshed access token includes the claim.
+
+Do not assign this claim through a browser-facing application endpoint or expose a service-role key. An existing admin without this claim will be denied dashboard access after the new authorization is active.
+
+Apply migrations in order (`001_cms.sql`, then `002_admin_authorization.sql`) only after reviewing the deployed policies. The second migration replaces the two known broad policies created by the first migration and adds restrictive administrator-claim guards for service, gallery, and `mg-entertainment-media` writes; it does not drop other named policies. Confirm that Supabase Storage RLS is enabled and review existing storage policies before applying it. Until the administrator claim is provisioned and the migration is applied, the application and database authorization rules will not be in sync.

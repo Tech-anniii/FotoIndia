@@ -1,11 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Service } from "@/data/services";
+import { getServicePath } from "@/lib/service-slug";
 
 export function ServiceCard({ service }: { service: Service }) {
+  const href = getServicePath(service.slug);
+  if (!href) return null;
+
   return (
     <Link
-      href={`/${service.slug}`}
+      href={href}
       className="group overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] transition duration-500 hover:-translate-y-1 hover:shadow-xl"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-[#ded6cb]">
@@ -21,9 +25,9 @@ export function ServiceCard({ service }: { service: Service }) {
       </div>
 
       <div className="p-6">
-        <h3 className="serif text-2xl">{service.shortTitle}</h3>
+        <h3 className="serif break-words text-2xl">{service.shortTitle}</h3>
 
-        <p className="mt-3 text-sm leading-6 text-[var(--muted)]">
+        <p className="mt-3 break-words text-sm leading-6 text-[var(--muted)]">
           {service.description}
         </p>
 

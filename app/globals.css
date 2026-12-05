@@ -3,21 +3,49 @@
 :root {
   --background: #f7f4ef;
   --foreground: #1d1a17;
-  --muted: #716b63;
+  --muted: #5f5951;
   --surface: #fffdf9;
   --border: #e7e0d7;
-  --accent: #9a6b42;
+  --accent: #7a4e2a;
+  --control-border: #817a72;
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+section[id] { scroll-margin-top: 6rem; }
 body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
-a { color: inherit; text-decoration: none; }
+@layer base {
+  a { color: inherit; text-decoration: none; }
+}
 button, input, textarea, select { font: inherit; }
 .container { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
 .serif { font-family: Georgia, "Times New Roman", serif; }
+
+:where(a, button, input, select, textarea, summary, [role="button"], [role="tab"]):focus-visible {
+  outline: 3px solid #171513;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #fffdf9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  [class*="transition"] {
+    transition-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
