@@ -34,6 +34,15 @@ export const metadata: Metadata = {
   creator: "FotoIndia",
   publisher: "FotoIndia",
 
+  // Website logo and browser icons
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
+  },
+
   robots: {
     index: true,
     follow: true,
@@ -54,6 +63,14 @@ export const metadata: Metadata = {
     title: "FotoIndia | Photography & Videography in Bengaluru",
     description:
       "Discover professional wedding photography, event photography, videography and entertainment services by FotoIndia in Bengaluru.",
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: "FotoIndia Photography and Videography",
+      },
+    ],
   },
 
   twitter: {
@@ -61,6 +78,7 @@ export const metadata: Metadata = {
     title: "FotoIndia | Photography & Videography in Bengaluru",
     description:
       "Professional wedding photography, event photography and videography services in Bengaluru by FotoIndia.",
+    images: ["/opengraph-image.png"],
   },
 };
 
