@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type Props = {
   children: ReactNode;
@@ -99,7 +100,7 @@ export default function HeroCarouselClient({
               aria-label="Previous photograph"
               className="flex h-11 w-11 items-center justify-center rounded-full border border-white/50 text-white transition hover:bg-white hover:text-[#1d1a17]"
             >
-              <span aria-hidden="true">←</span>
+              <ChevronLeft aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
             </button>
 
             <button
@@ -108,7 +109,7 @@ export default function HeroCarouselClient({
               aria-label="Next photograph"
               className="flex h-11 w-11 items-center justify-center rounded-full border border-white/50 text-white transition hover:bg-white hover:text-[#1d1a17]"
             >
-              <span aria-hidden="true">→</span>
+              <ChevronRight aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
             </button>
           </div>
 

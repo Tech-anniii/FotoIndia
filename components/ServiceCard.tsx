@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Service } from "@/data/services";
 import { getServicePath } from "@/lib/service-slug";
+import { ArrowRight } from "lucide-react";
 
 export function ServiceCard({ service }: { service: Service }) {
   const href = getServicePath(service.slug);
@@ -31,11 +32,9 @@ export function ServiceCard({ service }: { service: Service }) {
           {service.description}
         </p>
 
-        <div className="mt-5 text-sm font-medium">
+        <div className="mt-5 inline-flex items-center gap-2 text-sm font-medium">
           Explore service
-          <span className="ml-2 transition-transform group-hover:translate-x-1 inline-block">
-            →
-          </span>
+          <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.75} />
         </div>
       </div>
     </Link>

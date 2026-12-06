@@ -6,6 +6,8 @@ import ServicesGrid from "@/components/ServicesGrid";
 import { businessInfo } from "@/lib/site";
 import JsonLd from "@/components/JsonLd";
 import GalleryCarousel from "@/components/GalleryCarousel";
+import Testimonials from "@/components/Testimonials";
+import { ArrowRight, CalendarDays, ChevronDown, ExternalLink, MapPin, Phone } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Professional Photographers in Bengaluru | FotoIndia",
@@ -139,6 +141,14 @@ export default function HomePage() {
 
               <div className="flex shrink-0 flex-wrap gap-3">
                 <Link
+                  href="/booking"
+                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#e8d6c2] px-7 text-sm font-medium text-[#1d1a17] transition hover:bg-white"
+                >
+                  <CalendarDays aria-hidden="true" className="mr-2 h-4 w-4" strokeWidth={1.75} />
+                  Book a Session
+                </Link>
+
+                <Link
                   href="#services"
                   className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#f7f4ef] px-7 text-sm font-medium text-[#1d1a17] transition hover:bg-white"
                 >
@@ -211,10 +221,10 @@ export default function HomePage() {
             </div>
 
             <Link
-              href="/#contact"
+              href="/booking"
               className="inline-flex min-h-11 items-center gap-3 text-sm font-medium text-[var(--accent)] transition hover:gap-5"
             >
-              Discuss your event <span aria-hidden="true">→</span>
+              Discuss your event <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
             </Link>
           </div>
 
@@ -248,7 +258,7 @@ export default function HomePage() {
               href="/portfolio"
               className="inline-flex min-h-11 items-center gap-3 text-sm font-medium text-[var(--accent)] transition hover:gap-5"
             >
-              Explore the portfolio <span aria-hidden="true">→</span>
+              Explore the portfolio <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
             </Link>
           </div>
 
@@ -277,7 +287,7 @@ export default function HomePage() {
               href="/portfolio"
               className="inline-flex min-h-11 items-center gap-3 text-sm text-white/75 transition hover:text-white"
             >
-              View all stories <span aria-hidden="true">→</span>
+              View all stories <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
             </Link>
           </div>
 
@@ -312,7 +322,7 @@ export default function HomePage() {
                   </p>
 
                   <span className="mt-5 inline-flex items-center gap-2 text-sm text-white/75 transition group-hover:gap-4">
-                    View story <span aria-hidden="true">→</span>
+                    View story <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
                   </span>
                 </div>
               </Link>
@@ -320,6 +330,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <Testimonials />
 
       {/* ABOUT */}
       <section
@@ -358,8 +370,79 @@ export default function HomePage() {
               href="/#services"
               className="mt-8 inline-flex min-h-11 items-center gap-3 border-b border-[var(--accent)] pb-1 text-sm font-medium text-[var(--accent)] transition hover:gap-5"
             >
-              Discover what we offer <span aria-hidden="true">→</span>
+              Discover what we offer <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section
+        id="faq"
+        className="scroll-mt-24 bg-[#f7f4ef] px-5 py-20 sm:px-8 md:py-28 lg:px-12"
+      >
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-[0.25em] text-[var(--accent)]">
+              Frequently asked questions
+            </p>
+
+            <h2 className="serif mt-4 max-w-md text-4xl leading-tight md:text-5xl">
+              A few things you might want to know.
+            </h2>
+
+            <p className="mt-5 max-w-md leading-7 text-[var(--muted)]">
+              Have another question about your photography requirements? Get in
+              touch with our team and we'll be happy to help.
+            </p>
+
+            <Link
+              href="/booking"
+              className="mt-7 inline-flex min-h-11 items-center gap-3 border-b border-[var(--accent)] pb-1 text-sm font-medium text-[var(--accent)] transition hover:gap-5"
+            >
+              Ask us about your event <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+            </Link>
+          </div>
+
+          <div className="divide-y divide-[#d9d0c5] border-y border-[#d9d0c5]">
+            {[
+              {
+                question: "What photography services does FotoIndia offer?",
+                answer:
+                  "FotoIndia offers wedding, pre-wedding, maternity, baby shower, birthday and event photography. Videography is also available for selected occasions.",
+              },
+              {
+                question: "How can I book a photography session?",
+                answer:
+                  "You can submit an enquiry through our booking form with your contact details, selected service and event information. Our team will get in touch to discuss your requirements.",
+              },
+              {
+                question: "How much do photography packages cost?",
+                answer:
+                  "Pricing depends on the type of event, coverage requirements and package details. Share your requirements with us so our team can discuss a suitable option.",
+              },
+              {
+                question: "How early should I book?",
+                answer:
+                  "We recommend contacting us as early as possible, especially for weddings and important celebrations. Availability can be discussed with our team.",
+              },
+              {
+                question: "Does FotoIndia cover events outside Bengaluru?",
+                answer:
+                  "FotoIndia is based in Bengaluru, Karnataka. Please contact our team with your event location to discuss travel and availability.",
+              },
+            ].map((item) => (
+              <details key={item.question} className="group py-6">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-left text-base font-medium text-[#211a15] marker:hidden [&::-webkit-details-marker]:hidden">
+                  {item.question}
+                  <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-[var(--accent)] transition-transform group-open:rotate-180" strokeWidth={1.75} />
+                </summary>
+
+                <p className="mt-4 max-w-2xl pr-8 text-sm leading-7 text-[var(--muted)]">
+                  {item.answer}
+                </p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
@@ -384,10 +467,18 @@ export default function HomePage() {
           </p>
 
           <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/booking"
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#1d1a17] px-8 text-sm font-medium text-white transition hover:bg-[#40362d]"
+            >
+              <CalendarDays aria-hidden="true" className="mr-2 h-4 w-4" strokeWidth={1.75} />
+              Book a Session
+            </Link>
             <a
               href={businessInfo.phone.telephoneUrl}
               className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#1d1a17] px-8 text-sm font-medium text-white transition hover:bg-[#40362d]"
             >
+              <Phone aria-hidden="true" className="mr-2 h-4 w-4" strokeWidth={1.75} />
               Call FotoIndia
             </a>
 
@@ -395,14 +486,14 @@ export default function HomePage() {
               href={businessInfo.phone.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--control-border)] px-8 text-sm font-medium text-[#1d1a17] transition hover:bg-white/40"
+              className="inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--control-border)] px-8 text-sm font-medium bg-[#398231] text-white transition hover:bg-[#398231]/40"
             >
               WhatsApp us
             </a>
           </div>
 
           <div className="mt-10 text-sm leading-7 text-[var(--muted)]">
-            <p>{businessInfo.address.full}</p>
+            <p className="inline-flex items-start justify-center"><MapPin aria-hidden="true" className="mr-2 mt-1 h-4 w-4 shrink-0" strokeWidth={1.75} />{businessInfo.address.full}</p>
 
             <a
               href={businessInfo.googleMapsUrl}
@@ -411,7 +502,7 @@ export default function HomePage() {
               aria-label="Find FotoIndia on Google Maps (opens in a new tab)"
               className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4 transition hover:text-[#1d1a17]"
             >
-              Find us on Google Maps
+              Find us on Google Maps <ExternalLink aria-hidden="true" className="ml-2 h-4 w-4" strokeWidth={1.75} />
             </a>
           </div>
         </div>

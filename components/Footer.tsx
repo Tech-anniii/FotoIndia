@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { businessInfo } from "@/lib/site";
+import { Mail, MapPin, Phone, ExternalLink } from "lucide-react";
 
 export function Footer() {
   return (
@@ -66,6 +67,7 @@ export function Footer() {
                 href={businessInfo.phone.telephoneUrl}
                 className="inline-flex min-h-8 items-center transition hover:text-white"
               >
+                <Phone aria-hidden="true" className="mr-2 h-4 w-4 shrink-0" strokeWidth={1.75} />
                 {businessInfo.phone.display}
               </a>
 
@@ -78,9 +80,15 @@ export function Footer() {
                 WhatsApp
               </a>
 
-              <p className="max-w-xs leading-6">
+              <p className="inline-flex max-w-xs items-start leading-6">
+                <MapPin aria-hidden="true" className="mr-2 mt-1 h-4 w-4 shrink-0" strokeWidth={1.75} />
                 {businessInfo.address.full}
               </p>
+
+              <a href={`mailto:${businessInfo.email}`} className="inline-flex min-h-8 items-center transition hover:text-white">
+                <Mail aria-hidden="true" className="mr-2 h-4 w-4 shrink-0" strokeWidth={1.75} />
+                {businessInfo.email}
+              </a>
 
               <a
                 href={businessInfo.googleMapsUrl}
@@ -89,7 +97,9 @@ export function Footer() {
                 aria-label="View FotoIndia on Google Maps (opens in a new tab)"
                 className="inline-flex min-h-8 items-center transition hover:text-white"
               >
+                <MapPin aria-hidden="true" className="mr-2 h-4 w-4 shrink-0" strokeWidth={1.75} />
                 View on Google Maps
+                <ExternalLink aria-hidden="true" className="ml-1 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
               </a>
             </div>
           </div>

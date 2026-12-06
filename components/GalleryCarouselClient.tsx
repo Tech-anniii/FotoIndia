@@ -2,6 +2,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type Props = {
   children: ReactNode;
@@ -35,7 +36,7 @@ export default function GalleryCarouselClient({ children }: Props) {
           aria-label="Scroll gallery left"
           className="flex h-11 w-11 items-center justify-center rounded-full border border-[#817a72]/40 text-[#1d1a17] transition hover:bg-[#1d1a17] hover:text-white"
         >
-          <span aria-hidden="true">←</span>
+          <ChevronLeft aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
         </button>
 
         <button
@@ -44,7 +45,7 @@ export default function GalleryCarouselClient({ children }: Props) {
           aria-label="Scroll gallery right"
           className="flex h-11 w-11 items-center justify-center rounded-full border border-[#817a72]/40 text-[#1d1a17] transition hover:bg-[#1d1a17] hover:text-white"
         >
-          <span aria-hidden="true">→</span>
+          <ChevronRight aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
         </button>
       </div>
 

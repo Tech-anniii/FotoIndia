@@ -59,7 +59,6 @@ function getLocalIntroduction(title: string) {
   return `For our ${title.toLowerCase()} service in Bengaluru, contact our team to discuss photography or videography for your occasion. FotoIndia is based in Vijayanagar.`;
 }
 
-
 export async function generateMetadata({
   params,
 }: {
@@ -115,7 +114,6 @@ export async function generateMetadata({
     },
   };
 }
-
 
 export default async function ServicePage({
   params,
@@ -244,10 +242,10 @@ export default async function ServicePage({
           </p>
 
           <Link
-            href="/#contact"
-            className="mt-8 inline-block rounded-full bg-white px-7 py-3 text-sm font-medium text-black"
+            href={`/booking?service=${encodeURIComponent(service.id)}`}
+            className="mt-8 inline-block rounded-full bg-[#e7d8c5] px-7 py-3 text-sm font-medium text-[#171513] transition hover:bg-white"
           >
-            Contact Us
+            Book This Service
           </Link>
         </div>
       </section>

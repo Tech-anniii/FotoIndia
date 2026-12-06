@@ -15,6 +15,7 @@ import { getGallery } from "@/lib/supabase/gallery";
 import { getServices } from "@/lib/supabase/services";
 import { isValidServiceSlug } from "@/lib/service-slug";
 import type {
+  BookingInquiry,
   GalleryItem,
   GalleryItemInput,
   Service,
@@ -32,7 +33,10 @@ import {
   type OrphanedStorageImage,
 } from "@/lib/supabase/storage";
 
-type Section = "dashboard" | "services" | "gallery";
+import Bookings from "@/components/admin/Bookings";
+import { getBookingInquiries } from "@/lib/supabase/bookings";
+
+type Section = "dashboard" | "services" | "gallery" | "bookings";
 type ValidationError = {
   field: "service-title" | "service-slug" | "gallery-title" | "gallery-service";
   message: string;
@@ -75,6 +79,7 @@ export default function AdminDashboard() {
   const [section, setSection] = useState<Section>("dashboard");
   const [services, setServices] = useState<Service[]>([]);
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
+  const [bookings, setBookings] = useState<BookingInquiry[]>([]);
   const [serviceForm, setServiceForm] = useState<ServiceInput>(emptyService());
   const [galleryForm, setGalleryForm] =
     useState<GalleryItemInput>(emptyGallery());
@@ -107,12 +112,15 @@ export default function AdminDashboard() {
       setLoading(true);
       setError("");
       try {
-        const [loadedServices, loadedGallery] = await Promise.all([
-          getServices(client),
-          getGallery(client),
-        ]);
+        const [loadedServices, loadedGallery, loadedBookings] =
+          await Promise.all([
+            getServices(client),
+            getGallery(client),
+            getBookingInquiries(client),
+          ]);
         setServices(loadedServices);
         setGallery(loadedGallery);
+        setBookings(loadedBookings);
         setGalleryForm((current) =>
           current.serviceId ? current : emptyGallery(loadedServices[0]?.id),
         );
@@ -551,7 +559,7 @@ export default function AdminDashboard() {
     }
   }
 
-  const sections: Section[] = ["dashboard", "services", "gallery"];
+  const sections: Section[] = ["dashboard", "services", "gallery", "bookings"];
   if (loading)
     return (
       <main
@@ -608,7 +616,7 @@ export default function AdminDashboard() {
                   {item[0].toUpperCase() + item.slice(1)}
                 </NavButton>
               ))}
-              </nav>
+            </nav>
           </div>
           <div className="mx-auto max-w-7xl p-5 sm:p-8 lg:p-10">
             <div className="mb-6 flex flex-wrap justify-end gap-3">
@@ -790,6 +798,7 @@ export default function AdminDashboard() {
               <Dashboard
                 services={services}
                 gallery={gallery}
+                bookings={bookings}
                 setSection={setSection}
               />
             )}
@@ -834,6 +843,20 @@ export default function AdminDashboard() {
                 onDelete={removeGallery}
               />
             )}
+            {section === "bookings" && (
+              <Bookings
+                bookings={bookings}
+                onBookingUpdated={(updatedBooking) => {
+                  setBookings((current) =>
+                    current.map((booking) =>
+                      booking.id === updatedBooking.id
+                        ? updatedBooking
+                        : booking,
+                    ),
+                  );
+                }}
+              />
+            )}
           </div>
         </main>
       </div>
@@ -844,15 +867,19 @@ export default function AdminDashboard() {
 function Dashboard({
   services,
   gallery,
+  bookings,
   setSection,
 }: {
   services: Service[];
   gallery: GalleryItem[];
+  bookings: BookingInquiry[];
   setSection: (section: Section) => void;
 }) {
   const stats: Array<[string, number]> = [
     ["Services", services.length],
     ["Gallery Items", gallery.length],
+    ["Total Enquiries", bookings.length],
+    ["New Enquiries", bookings.filter((item) => item.status === "New").length],
     ["Featured Services", services.filter((item) => item.featured).length],
     ["Featured Work", gallery.filter((item) => item.featured).length],
   ];
@@ -863,7 +890,7 @@ function Dashboard({
         title="Welcome back."
         description="Manage the content displayed across the FotoIndia photography website."
       />
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {stats.map(([label, value]) => (
           <div
             key={label}
@@ -888,6 +915,14 @@ function Dashboard({
           className="rounded-full border border-[var(--control-border)] px-5 py-3 text-sm"
         >
           Manage Gallery
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSection("bookings")}
+          className="rounded-full border border-[var(--control-border)] px-5 py-3 text-sm"
+        >
+          Manage Bookings
         </button>
       </div>
     </>
@@ -1016,7 +1051,9 @@ function Services({
           >
             <div>
               <h3 className="break-words font-semibold">{item.title}</h3>
-              <p className="mt-1 break-all text-sm text-black/60">/{item.slug}</p>
+              <p className="mt-1 break-all text-sm text-black/60">
+                /{item.slug}
+              </p>
             </div>
             <div className="flex gap-2">
               <button
@@ -1369,7 +1406,7 @@ function NavButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`whitespace-nowrap rounded-xl px-4 py-3 text-left text-sm transition ${active ? dark ? "bg-white text-black" : "border border-[#171513] bg-[#171513] text-white" : dark ? "text-white/60 hover:bg-white/10 hover:text-white" : "border border-[var(--control-border)] bg-white"}`}
+      className={`whitespace-nowrap rounded-xl px-4 py-3 text-left text-sm transition ${active ? (dark ? "bg-white text-black" : "border border-[#171513] bg-[#171513] text-white") : dark ? "text-white/60 hover:bg-white/10 hover:text-white" : "border border-[var(--control-border)] bg-white"}`}
     >
       {children}
     </button>
