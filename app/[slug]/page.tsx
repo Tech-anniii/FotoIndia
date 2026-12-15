@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PublicServiceImage } from "@/components/PublicServiceImage";
 import GalleryGrid from "@/components/GalleryGrid";
 import { getServiceBySlug } from "@/lib/supabase/services";
 import { createClient } from "@/lib/supabase/server";
 import { isValidServiceSlug } from "@/lib/service-slug";
+import ServicePageHero from "@/components/ServicePageHero";
 
 import JsonLd from "@/components/JsonLd";
 
@@ -174,51 +174,30 @@ export default async function ServicePage({
       <JsonLd data={breadcrumbSchema} />
 
       {/* Keep your existing page sections below */}
-      <section className="px-5 pb-16 pt-24 sm:px-8 lg:px-12 lg:pt-32">
-        <div className="mx-auto max-w-7xl">
-          <p className="text-xs uppercase tracking-[0.25em] text-black/60">
-            FotoIndia
-          </p>
+      <ServicePageHero
+        title={service.title}
+        description={service.description}
+        introduction={getLocalIntroduction(service.title)}
+        image={service.image}
+        alt={service.alt}
+      />
 
-          <h1 className="mt-4 max-w-4xl break-words text-5xl font-serif leading-[1.05] sm:text-6xl lg:text-7xl">
-            {service.title}
-          </h1>
-
-          <p className="mt-6 max-w-2xl break-words text-base leading-7 text-black/60 sm:text-lg">
-            {service.description}
-          </p>
-
-          <p className="mt-4 max-w-2xl break-words text-sm leading-7 text-black/60 sm:text-base">
-            {getLocalIntroduction(service.title)}
-          </p>
-        </div>
-      </section>
-
-      <section className="px-5 sm:px-8 lg:px-12">
-        <div className="relative mx-auto aspect-[16/8] max-w-7xl overflow-hidden rounded-3xl bg-[#e7e0d6]">
-          {service.image ? (
-            <PublicServiceImage
-              src={service.image}
-              alt={service.alt}
-              sizes="(max-width: 639px) calc(100vw - 2.5rem), (max-width: 1023px) calc(100vw - 4rem), (max-width: 1375px) calc(100vw - 6rem), 1280px"
-              className="object-cover"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-black/60">
-              Service image coming soon
-            </div>
-          )}
-        </div>
-      </section>
+      <ServicePageHero
+        title={service.title}
+        description={service.description}
+        introduction={getLocalIntroduction(service.title)}
+        image={service.image}
+        alt={service.alt}
+      />
 
       <section className="px-5 py-20 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-7xl">
           <div className="mb-10">
-            <p className="text-xs uppercase tracking-[0.25em] text-black/60">
+            <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
               Portfolio
             </p>
 
-            <h2 className="mt-3 break-words text-4xl font-serif sm:text-5xl">
+            <h2 className="serif mt-3 break-words text-4xl sm:text-6xl">
               Our {service.title} Work
             </h2>
           </div>
@@ -227,10 +206,10 @@ export default async function ServicePage({
         </div>
       </section>
 
-      <section className="bg-[#171513] px-5 py-20 text-white sm:px-8 lg:px-12">
+      <section className="bg-[#211d19] px-5 py-20 text-white sm:px-8 lg:px-12 md:py-28">
         <div className="mx-auto max-w-4xl text-center">
           <p className="text-xs uppercase tracking-[0.25em] text-white/70">
-            Let's Create Something Beautiful
+            Let&apos;s Create Something Beautiful
           </p>
 
           <h2 className="mt-5 text-4xl font-serif sm:text-5xl">

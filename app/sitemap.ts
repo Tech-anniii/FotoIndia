@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
-import { portfolioProjects } from "@/data/portfolio";
 import type { Service } from "@/lib/cms-types";
 import { getServices } from "@/lib/supabase/services";
+import { getGallery } from "@/lib/supabase/gallery";
 import { createClient } from "@/lib/supabase/server";
 import { isValidServiceSlug } from "@/lib/service-slug";
 
@@ -61,9 +61,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
-  const portfolioPages: MetadataRoute.Sitemap = portfolioProjects.map(
-    (project) => ({
-      url: `${BASE_URL}/portfolio/${project.slug}`,
+  let galleryItems;
+  try {
+    galleryItems = await getGallery(await createClient());
+  } catch (error) {
+    console.error("Unable to generate the sitemap from CMS gallery items.", {
+      errorName: error instanceof Error ? error.name : "UnknownError",
+    });
+    throw new Error("Sitemap generation failed because CMS gallery items are unavailable.");
+  }
+
+  const portfolioPages: MetadataRoute.Sitemap = galleryItems.map(
+    (item) => ({
+      url: `${BASE_URL}/portfolio/${item.id}`,
       changeFrequency: "monthly",
       priority: 0.7,
     }),

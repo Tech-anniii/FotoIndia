@@ -1,8 +1,13 @@
 
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 type Props = {
   children: ReactNode;
@@ -16,52 +21,54 @@ export default function HeroCarouselClient({
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const activeIndexRef = useRef(0);
 
-  function goToSlide(index: number) {
-    const container = containerRef.current;
-    if (!container || slideCount === 0) return;
+  const goToSlide = useCallback(
+    (index: number) => {
+      const container = containerRef.current;
 
-    const nextIndex = (index + slideCount) % slideCount;
+      if (!container || slideCount <= 0) return;
 
-    container.scrollTo({
-      left: nextIndex * container.clientWidth,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
-    });
+      const nextIndex = (index + slideCount) % slideCount;
+      activeIndexRef.current = nextIndex;
 
-    setActiveIndex(nextIndex);
-  }
+      container.scrollTo({
+        left: nextIndex * container.clientWidth,
+        behavior: window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches
+          ? "auto"
+          : "smooth",
+      });
+
+      setActiveIndex((current) =>
+        current === nextIndex ? current : nextIndex
+      );
+    },
+    [slideCount]
+  );
 
   useEffect(() => {
     if (paused || slideCount <= 1) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
 
     const interval = window.setInterval(() => {
-      setActiveIndex((current) => {
-        const next = (current + 1) % slideCount;
-        const container = containerRef.current;
-
-        container?.scrollTo({
-          left: next * container.clientWidth,
-          behavior: "smooth",
-        });
-
-        return next;
-      });
-    }, 5500);
+      goToSlide(activeIndexRef.current + 1);
+    }, 4000);
 
     return () => window.clearInterval(interval);
-  }, [paused, slideCount]);
+  }, [paused, slideCount, goToSlide]);
 
   if (slideCount === 0) return null;
 
   return (
     <div
-      className="absolute inset-0"
+      className="w-full"
       role="region"
       aria-roledescription="carousel"
       aria-label="FotoIndia featured photography"
@@ -69,14 +76,19 @@ export default function HeroCarouselClient({
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+        if (
+          !event.currentTarget.contains(
+            event.relatedTarget as Node | null
+          )
+        ) {
           setPaused(false);
         }
       }}
     >
+      {/* Floating Photography Slides */}
       <div
         ref={containerRef}
-        className="flex h-full w-full snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex h-[clamp(280px,48vw,510px)] w-full snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         onScroll={() => {
           const container = containerRef.current;
           if (!container) return;
@@ -85,54 +97,53 @@ export default function HeroCarouselClient({
             container.scrollLeft / container.clientWidth
           );
 
-          setActiveIndex(index);
+          const nextIndex = Math.min(index, slideCount - 1);
+
+          if (nextIndex !== activeIndexRef.current) {
+            activeIndexRef.current = nextIndex;
+            setActiveIndex(nextIndex);
+          }
         }}
       >
         {children}
       </div>
 
+      {/* Minimal Editorial Controls */}
       {slideCount > 1 && (
-        <>
-          <div className="absolute bottom-8 left-5 z-20 flex items-center gap-2 md:left-12">
+        <div className="mt-6 flex items-center justify-between px-1 text-[#51453a] sm:mt-8 sm:px-4">
+          <span className="font-serif text-lg italic sm:text-2xl">
+            Moments, honestly.
+          </span>
+
+          <div className="flex items-center gap-4 sm:gap-6">
             <button
               type="button"
               onClick={() => goToSlide(activeIndex - 1)}
-              aria-label="Previous photograph"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/50 text-white transition hover:bg-white hover:text-[#1d1a17]"
+              aria-label="Previous photographs"
+              className="min-h-11 text-[9px] uppercase tracking-[0.2em] transition-opacity hover:opacity-50 sm:text-[10px]"
             >
-              <ChevronLeft aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
+              Prev
             </button>
+
+            <span
+              aria-live="polite"
+              className="text-[10px] tabular-nums tracking-widest text-[#8b7a69]"
+            >
+              {String(activeIndex + 1).padStart(2, "0")}
+              {" / "}
+              {String(slideCount).padStart(2, "0")}
+            </span>
 
             <button
               type="button"
               onClick={() => goToSlide(activeIndex + 1)}
-              aria-label="Next photograph"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/50 text-white transition hover:bg-white hover:text-[#1d1a17]"
+              aria-label="Next photographs"
+              className="min-h-11 text-[9px] uppercase tracking-[0.2em] transition-opacity hover:opacity-50 sm:text-[10px]"
             >
-              <ChevronRight aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
+              Next
             </button>
           </div>
-
-          <div
-            className="absolute bottom-12 right-5 z-20 flex items-center gap-2 md:right-12"
-            aria-label={`Slide ${activeIndex + 1} of ${slideCount}`}
-          >
-            {Array.from({ length: slideCount }).map((_, index) => (
-              <button
-                key={index}
-                type="button"
-                onClick={() => goToSlide(index)}
-                aria-label={`Go to photograph ${index + 1}`}
-                aria-current={activeIndex === index ? "true" : undefined}
-                className={`h-1.5 rounded-full transition-all ${
-                  activeIndex === index
-                    ? "w-8 bg-white"
-                    : "w-2 bg-white/50 hover:bg-white/80"
-                }`}
-              />
-            ))}
-          </div>
-        </>
+        </div>
       )}
     </div>
   );

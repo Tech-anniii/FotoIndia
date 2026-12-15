@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -59,8 +60,15 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
 
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-semibold text-neutral-900">
-            FotoIndia
+          <h1 className="flex justify-center">
+            <Image
+              src="/images/foto-india-logo.png"
+              alt="FotoIndia"
+              width={648}
+              height={137}
+              priority
+              className="mx-auto h-8 w-auto object-contain sm:h-10"
+            />
           </h1>
 
           <p className="mt-2 text-sm text-neutral-500">

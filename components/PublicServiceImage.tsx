@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import { isOptimizablePublicImage } from "@/lib/public-service-image";
 
@@ -6,6 +7,7 @@ type BaseProps = {
   alt: string;
   sizes: string;
   className?: string;
+  priority?: boolean;
 };
 
 type PublicServiceImageProps = BaseProps &
@@ -25,7 +27,7 @@ export function PublicServiceImage(props: PublicServiceImageProps) {
       src={props.src}
       alt={props.alt}
       sizes={props.sizes}
-      loading="lazy"
+      priority={props.priority}
       unoptimized={!isOptimizablePublicImage(props.src)}
       className={props.className}
       {...imageLayout}

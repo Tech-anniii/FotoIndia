@@ -41,28 +41,28 @@ export default async function BookingPage({
     : "";
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#f7f4ef]">
-      <section className="px-5 pb-20 pt-36 sm:px-8">
-        <div className="mx-auto max-w-5xl">
-          <div className="mb-12 max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#7a4e2a]">
-              Let's plan something memorable
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#f3efe8]">
+      <section className="px-5 pb-20 pt-36 sm:px-8 md:pt-44">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-14 max-w-3xl">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[var(--accent)]">
+              An enquiry for your occasion
             </p>
 
-            <h1 className="serif mt-5 text-4xl leading-tight text-[#211a15] sm:text-6xl">
-              Tell us about your special day.
+            <h1 className="serif mt-5 text-5xl leading-[.98] tracking-tight text-[#211a15] sm:text-6xl md:text-8xl">
+              Let&apos;s begin with your story.
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-8 text-[#5f5951]">
+            <p className="mt-6 max-w-xl text-base leading-8 text-[var(--muted)]">
               Share a few details about your event. Our team will get in touch
               to understand your requirements and discuss the right photography
               or videography package.
             </p>
           </div>
 
-          <div className="grid gap-10 rounded-3xl border border-[#e7e0d7] bg-[#fffdf9] p-6 shadow-sm sm:p-10 lg:grid-cols-[1fr_280px] lg:gap-14">
+          <div className="grid gap-10 border-y border-[#dcd5ca] bg-[#faf8f4] p-6 sm:p-10 lg:grid-cols-[1fr_300px] lg:gap-14 lg:p-12">
             <div>
-              <h2 className="serif mb-2 text-2xl text-[#211a15]">
+              <h2 className="serif mb-2 text-3xl text-[#211a15]">
                 Booking enquiry
               </h2>
 
@@ -91,8 +91,8 @@ export default async function BookingPage({
               )}
             </div>
 
-            <aside className="border-t border-[#e7e0d7] pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7a4e2a]">
+            <aside className="border-t border-[#dcd5ca] pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
                 Get in touch
               </p>
 

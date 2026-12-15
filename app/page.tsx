@@ -1,13 +1,27 @@
 import FeaturedHeroCarousel from "@/components/FeaturedHeroCarousel";
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { portfolioProjects } from "@/data/portfolio";
 import ServicesGrid from "@/components/ServicesGrid";
 import { businessInfo } from "@/lib/site";
 import JsonLd from "@/components/JsonLd";
-import GalleryCarousel from "@/components/GalleryCarousel";
 import Testimonials from "@/components/Testimonials";
-import { ArrowRight, CalendarDays, ChevronDown, ExternalLink, MapPin, Phone } from "lucide-react";
+import { Header } from "@/components/Header";
+import HomeGalleryFeature from "@/components/HomeGalleryFeature";
+import ServicesSection from "@/components/ServiceSection";
+import HeroSection from "@/components/HeroSection";
+
+
+import {
+  ArrowRight,
+  CalendarDays,
+  ChevronDown,
+  ExternalLink,
+  MapPin,
+  Phone,
+} from "lucide-react";
+import Introduction from "@/components/Introduction";
+import AlbumsFilmsSection from "@/components/AlbumsFilmsSection";
 
 export const metadata: Metadata = {
   title: "Professional Photographers in Bengaluru | FotoIndia",
@@ -57,6 +71,7 @@ export default function HomePage() {
     url: businessInfo.websiteUrl,
     hasMap: businessInfo.googleMapsUrl,
     telephone: businessInfo.phone.e164,
+    email: businessInfo.email,
     description:
       "Professional wedding photography, pre-wedding photography, event photography and videography services in Bengaluru.",
     address: {
@@ -104,232 +119,25 @@ export default function HomePage() {
       <JsonLd data={websiteSchema} />
 
       {/* HERO */}
+      <HeroSection />
 
-      {/* HERO */}
-      <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden bg-[#171512] text-white md:min-h-screen">
-        {/* Featured photography carousel */}
-        <FeaturedHeroCarousel />
 
-        {/* Dark overlay for readable text */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-[#171512] via-[#171512]/45 to-black/15"
-        />
 
-        {/* Hero content */}
-        <div className="container relative z-10 pb-28 pt-40 md:pb-32">
-          <div className="max-w-5xl">
-            <p className="mb-6 text-xs font-medium uppercase tracking-[0.3em] text-white/75 md:text-sm">
-              Photography · Videography · Events
-            </p>
-
-            <h1 className="serif max-w-4xl text-5xl leading-[1.05] tracking-tight sm:text-6xl md:text-8xl">
-              Every moment
-              <br />
-              has a story.
-              <br />
-              <span className="font-normal italic text-[#e8d6c2]">
-                Let us capture yours.
-              </span>
-            </h1>
-
-            <div className="mt-8 flex max-w-2xl flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-              <p className="max-w-md text-sm leading-7 text-white/75 md:text-base">
-                Thoughtful photography and cinematic storytelling for weddings,
-                celebrations and the moments worth remembering.
-              </p>
-
-              <div className="flex shrink-0 flex-wrap gap-3">
-                <Link
-                  href="/booking"
-                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#e8d6c2] px-7 text-sm font-medium text-[#1d1a17] transition hover:bg-white"
-                >
-                  <CalendarDays aria-hidden="true" className="mr-2 h-4 w-4" strokeWidth={1.75} />
-                  Book a Session
-                </Link>
-
-                <Link
-                  href="#services"
-                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#f7f4ef] px-7 text-sm font-medium text-[#1d1a17] transition hover:bg-white"
-                >
-                  Explore services
-                </Link>
-
-                <Link
-                  href="/portfolio"
-                  className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/60 px-7 text-sm font-medium text-white transition hover:bg-white/10"
-                >
-                  View our work
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="pointer-events-none absolute bottom-8 right-6 z-10 hidden items-center gap-3 text-xs uppercase tracking-[0.2em] text-white/60 md:flex">
-          <span className="h-px w-10 bg-white/50" />
-          Bengaluru, India
-        </div>
-      </section>
+      <Header belowHero />
 
       {/* INTRODUCTION */}
-      <section className="bg-[#f7f4ef] px-5 py-20 md:py-28">
-        <div className="container grid gap-8 md:grid-cols-[1fr_1.4fr] md:items-end">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.25em] text-[var(--accent)]">
-              The FotoIndia approach
-            </p>
+      <Introduction />
 
-            <h2 className="serif mt-5 max-w-md text-4xl leading-tight md:text-5xl">
-              Moments pass.
-              <br />
-              Memories stay.
-            </h2>
-          </div>
-
-          <div className="max-w-2xl md:justify-self-end">
-            <p className="text-base leading-8 text-[var(--muted)] md:text-lg">
-              The quiet emotions, the spontaneous laughter and the
-              once-in-a-lifetime celebrations — every moment deserves to be
-              remembered. We create photographs and films that help you
-              experience those moments again.
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* ALBUMS AND FILMS */}
+      <AlbumsFilmsSection />
 
       {/* SERVICES */}
-      <section
-        id="services"
-        className="scroll-mt-24 bg-[#fffdf9] px-5 py-20 sm:px-8 md:py-28 lg:px-12"
-      >
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-[0.25em] text-[var(--accent)]">
-                What we do
-              </p>
-
-              <h2 className="serif mt-4 max-w-2xl text-4xl leading-tight md:text-6xl">
-                Photography for every chapter.
-              </h2>
-
-              <p className="mt-5 max-w-xl leading-7 text-[var(--muted)]">
-                From intimate celebrations to grand occasions, discover services
-                designed around your moments.
-              </p>
-            </div>
-
-            <Link
-              href="/booking"
-              className="inline-flex min-h-11 items-center gap-3 text-sm font-medium text-[var(--accent)] transition hover:gap-5"
-            >
-              Discuss your event <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-            </Link>
-          </div>
-
-          <ServicesGrid />
-        </div>
-      </section>
+      <ServicesSection>
+        <ServicesGrid featuredOnly />
+      </ServicesSection>
 
       {/* GALLERY */}
-      <section
-        id="gallery"
-        className="scroll-mt-24 bg-[#eee8df] px-5 py-20 sm:px-8 md:py-28 lg:px-12"
-      >
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-[0.25em] text-[var(--accent)]">
-                A glimpse of our work
-              </p>
-
-              <h2 className="serif mt-4 text-4xl leading-tight md:text-6xl">
-                Moments, preserved.
-              </h2>
-
-              <p className="mt-5 max-w-xl leading-7 text-[var(--muted)]">
-                A selection of celebrations, people and stories captured through
-                our lens.
-              </p>
-            </div>
-
-            <Link
-              href="/portfolio"
-              className="inline-flex min-h-11 items-center gap-3 text-sm font-medium text-[var(--accent)] transition hover:gap-5"
-            >
-              Explore the portfolio <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-            </Link>
-          </div>
-
-          <GalleryCarousel featuredOnly />
-        </div>
-      </section>
-
-      {/* PORTFOLIO */}
-      <section
-        id="portfolio"
-        className="scroll-mt-24 bg-[#1d1a17] px-5 py-20 text-white sm:px-8 md:py-28 lg:px-12"
-      >
-        <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-[0.25em] text-white/60">
-                Selected stories
-              </p>
-
-              <h2 className="serif mt-4 max-w-2xl text-4xl leading-tight md:text-6xl">
-                Every frame tells a story.
-              </h2>
-            </div>
-
-            <Link
-              href="/portfolio"
-              className="inline-flex min-h-11 items-center gap-3 text-sm text-white/75 transition hover:text-white"
-            >
-              View all stories <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-            </Link>
-          </div>
-
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {portfolioProjects.slice(0, 4).map((project) => (
-              <Link
-                key={project.slug}
-                href={`/portfolio/${project.slug}`}
-                className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition duration-300 hover:-translate-y-1 hover:bg-white/[0.08]"
-              >
-                <div className="flex aspect-[4/5] items-center justify-center bg-[#302a24] p-6 text-center">
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.18em] text-white/50">
-                      Photography story
-                    </p>
-
-                    <p className="mt-3 text-sm leading-6 text-white/70">
-                      {project.coverAlt}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-5">
-                  <p className="text-xs uppercase tracking-[0.18em] text-[#c9a98b]">
-                    {project.category} · {project.year}
-                  </p>
-
-                  <h3 className="serif mt-3 text-2xl">{project.title}</h3>
-
-                  <p className="mt-3 line-clamp-3 text-sm leading-6 text-white/60">
-                    {project.description}
-                  </p>
-
-                  <span className="mt-5 inline-flex items-center gap-2 text-sm text-white/75 transition group-hover:gap-4">
-                    View story <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HomeGalleryFeature />
 
       <Testimonials />
 
@@ -370,7 +178,12 @@ export default function HomePage() {
               href="/#services"
               className="mt-8 inline-flex min-h-11 items-center gap-3 border-b border-[var(--accent)] pb-1 text-sm font-medium text-[var(--accent)] transition hover:gap-5"
             >
-              Discover what we offer <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              Discover what we offer{" "}
+              <ArrowRight
+                aria-hidden="true"
+                className="h-4 w-4"
+                strokeWidth={1.75}
+              />
             </Link>
           </div>
         </div>
@@ -400,7 +213,12 @@ export default function HomePage() {
               href="/booking"
               className="mt-7 inline-flex min-h-11 items-center gap-3 border-b border-[var(--accent)] pb-1 text-sm font-medium text-[var(--accent)] transition hover:gap-5"
             >
-              Ask us about your event <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              Ask us about your event{" "}
+              <ArrowRight
+                aria-hidden="true"
+                className="h-4 w-4"
+                strokeWidth={1.75}
+              />
             </Link>
           </div>
 
@@ -435,7 +253,11 @@ export default function HomePage() {
               <details key={item.question} className="group py-6">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-left text-base font-medium text-[#211a15] marker:hidden [&::-webkit-details-marker]:hidden">
                   {item.question}
-                  <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-[var(--accent)] transition-transform group-open:rotate-180" strokeWidth={1.75} />
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="h-5 w-5 shrink-0 text-[var(--accent)] transition-transform group-open:rotate-180"
+                    strokeWidth={1.75}
+                  />
                 </summary>
 
                 <p className="mt-4 max-w-2xl pr-8 text-sm leading-7 text-[var(--muted)]">
@@ -471,14 +293,22 @@ export default function HomePage() {
               href="/booking"
               className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#1d1a17] px-8 text-sm font-medium text-white transition hover:bg-[#40362d]"
             >
-              <CalendarDays aria-hidden="true" className="mr-2 h-4 w-4" strokeWidth={1.75} />
+              <CalendarDays
+                aria-hidden="true"
+                className="mr-2 h-4 w-4"
+                strokeWidth={1.75}
+              />
               Book a Session
             </Link>
             <a
               href={businessInfo.phone.telephoneUrl}
               className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#1d1a17] px-8 text-sm font-medium text-white transition hover:bg-[#40362d]"
             >
-              <Phone aria-hidden="true" className="mr-2 h-4 w-4" strokeWidth={1.75} />
+              <Phone
+                aria-hidden="true"
+                className="mr-2 h-4 w-4"
+                strokeWidth={1.75}
+              />
               Call FotoIndia
             </a>
 
@@ -493,7 +323,14 @@ export default function HomePage() {
           </div>
 
           <div className="mt-10 text-sm leading-7 text-[var(--muted)]">
-            <p className="inline-flex items-start justify-center"><MapPin aria-hidden="true" className="mr-2 mt-1 h-4 w-4 shrink-0" strokeWidth={1.75} />{businessInfo.address.full}</p>
+            <p className="inline-flex items-start justify-center">
+              <MapPin
+                aria-hidden="true"
+                className="mr-2 mt-1 h-4 w-4 shrink-0"
+                strokeWidth={1.75}
+              />
+              {businessInfo.address.full}
+            </p>
 
             <a
               href={businessInfo.googleMapsUrl}
@@ -502,7 +339,12 @@ export default function HomePage() {
               aria-label="Find FotoIndia on Google Maps (opens in a new tab)"
               className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4 transition hover:text-[#1d1a17]"
             >
-              Find us on Google Maps <ExternalLink aria-hidden="true" className="ml-2 h-4 w-4" strokeWidth={1.75} />
+              Find us on Google Maps{" "}
+              <ExternalLink
+                aria-hidden="true"
+                className="ml-2 h-4 w-4"
+                strokeWidth={1.75}
+              />
             </a>
           </div>
         </div>

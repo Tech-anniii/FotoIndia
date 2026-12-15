@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -15,6 +16,7 @@ import { getGallery } from "@/lib/supabase/gallery";
 import { getServices } from "@/lib/supabase/services";
 import { isValidServiceSlug } from "@/lib/service-slug";
 import type {
+  BlogPost,
   BookingInquiry,
   GalleryItem,
   GalleryItemInput,
@@ -35,8 +37,24 @@ import {
 
 import Bookings from "@/components/admin/Bookings";
 import { getBookingInquiries } from "@/lib/supabase/bookings";
+import AlbumsManager from "@/components/admin/AlbumsManager";
+import FilmsManager from "@/components/admin/FilmsManager";
+import { getAdminBlogPosts } from "@/lib/supabase/blog";
+import BlogManager from "@/components/admin/BlogManager";
+import AboutPageMediaManager from "@/components/admin/AboutPageMediaManager";
 
-type Section = "dashboard" | "services" | "gallery" | "bookings";
+import AboutTeamManager from "@/components/admin/AboutTeamManager";
+import AboutTeamImageSelector from "@/components/admin/AboutTeamImageSelector";
+
+type Section =
+  | "dashboard"
+  | "services"
+  | "gallery"
+  | "albums"
+  | "films"
+  | "bookings"
+  | "blog"
+  | "about";
 type ValidationError = {
   field: "service-title" | "service-slug" | "gallery-title" | "gallery-service";
   message: string;
@@ -418,14 +436,17 @@ export default function AdminDashboard() {
     setSelectedImagePaths([]);
 
     try {
-      const [latestServices, latestGallery] = await Promise.all([
-        getServices(client),
-        getGallery(client),
-      ]);
+      const [latestServices, latestGallery, latestBlogPosts] =
+        await Promise.all([
+          getServices(client),
+          getGallery(client),
+          getAdminBlogPosts(client),
+        ]);
 
       const referencedImageUrls = [
         ...latestServices.map((item) => item.image),
         ...latestGallery.map((item) => item.image),
+        ...getBlogImageUrls(latestBlogPosts),
       ];
 
       const images = await findOrphanedStorageImages(
@@ -457,7 +478,7 @@ export default function AdminDashboard() {
     const confirmed = window.confirm(
       `Delete ${selectedImagePaths.length} selected image(s)?\n\n` +
         "The database will be checked again before deletion. " +
-        "Images currently referenced by Services or Gallery will be preserved.",
+        "Images currently referenced by Services, Gallery, or Blog will be preserved.",
     );
 
     if (!confirmed) return;
@@ -467,14 +488,17 @@ export default function AdminDashboard() {
     setStatusMessage("");
 
     try {
-      const [latestServices, latestGallery] = await Promise.all([
-        getServices(client),
-        getGallery(client),
-      ]);
+      const [latestServices, latestGallery, latestBlogPosts] =
+        await Promise.all([
+          getServices(client),
+          getGallery(client),
+          getAdminBlogPosts(client),
+        ]);
 
       const referencedImageUrls = [
         ...latestServices.map((item) => item.image),
         ...latestGallery.map((item) => item.image),
+        ...getBlogImageUrls(latestBlogPosts),
       ];
 
       // Recheck eligibility immediately before deletion.
@@ -559,7 +583,16 @@ export default function AdminDashboard() {
     }
   }
 
-  const sections: Section[] = ["dashboard", "services", "gallery", "bookings"];
+  const sections: Section[] = [
+    "dashboard",
+    "services",
+    "gallery",
+    "albums",
+    "films",
+    "blog",
+    "about",
+    "bookings",
+  ];
   if (loading)
     return (
       <main
@@ -579,7 +612,16 @@ export default function AdminDashboard() {
             <p className="text-xs uppercase tracking-[0.25em] text-white/70">
               Admin Panel
             </p>
-            <h1 className="mt-2 text-xl font-medium">FotoIndia</h1>
+            <h1 className="mt-2">
+              <Image
+              src="/images/foto-india-logo.png"
+              alt="FotoIndia"
+              width={648}
+              height={137}
+              priority
+              className="mx-auto h-8 w-auto object-contain sm:h-10"
+            />
+            </h1>
           </div>
           <nav
             aria-label="Admin sections"
@@ -856,6 +898,26 @@ export default function AdminDashboard() {
                   );
                 }}
               />
+            )}
+
+            {section === "albums" && <AlbumsManager />}
+
+            {section === "films" && <FilmsManager />}
+
+            {section === "blog" && <BlogManager />}
+
+            {section === "about" && (
+              <div className="space-y-12">
+                <AboutPageMediaManager />
+
+                <div className="border-t border-[#e7ddd3] pt-10">
+                  <AboutTeamManager />
+                </div>
+
+                <div className="border-t border-[#e7ddd3] pt-10">
+                  <AboutTeamImageSelector />
+                </div>
+              </div>
             )}
           </div>
         </main>
@@ -1431,6 +1493,37 @@ function getUnusedImageUrls(
   ]);
 
   return [...new Set(candidates)].filter((url) => url && !usedImages.has(url));
+}
+
+function getBlogImageUrls(posts: BlogPost[]): string[] {
+  const urls: string[] = [];
+
+  function collectImages(value: unknown) {
+    if (Array.isArray(value)) {
+      value.forEach(collectImages);
+      return;
+    }
+
+    if (!value || typeof value !== "object") return;
+
+    const record = value as Record<string, unknown>;
+
+    if (typeof record.src === "string") {
+      urls.push(record.src);
+    }
+
+    Object.values(record).forEach(collectImages);
+  }
+
+  for (const post of posts) {
+    if (post.cover_image) {
+      urls.push(post.cover_image);
+    }
+
+    collectImages(post.content);
+  }
+
+  return [...new Set(urls.filter(Boolean))];
 }
 
 function formatFileSize(bytes: number | null): string {

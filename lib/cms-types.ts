@@ -18,7 +18,6 @@ export type GalleryItem = {
   featured: boolean;
 };
 
-
 export type BookingStatus =
   | "New"
   | "Contacted"
@@ -55,6 +54,131 @@ export type BookingInquiryInput = {
   budgetRange?: string;
   message?: string;
 };
+
+export type CoupleAlbum = {
+  id: string;
+  coupleNames: string;
+  slug: string;
+  description: string;
+  coverImage: string;
+  coverImagePath: string;
+  coverAlt: string;
+  weddingDate: string | null;
+  location: string | null;
+  isPublished: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CoupleAlbumImage = {
+  id: string;
+  albumId: string;
+  imageUrl: string;
+  storagePath: string;
+  alt: string;
+  sortOrder: number;
+  createdAt: string;
+};
+
+export type CoupleAlbumInput = {
+  coupleNames: string;
+  slug: string;
+  description?: string;
+  coverImage?: string;
+  coverImagePath?: string;
+  coverAlt?: string;
+  weddingDate?: string;
+  location?: string;
+  isPublished: boolean;
+  sortOrder: number;
+};
+
+export type CoupleAlbumImageInput = {
+  albumId: string;
+  imageUrl: string;
+  storagePath: string;
+  alt?: string;
+  sortOrder: number;
+};
+
+export type Film = {
+  id: string;
+  title: string;
+  description: string;
+  youtubeUrl: string;
+  youtubeVideoId: string;
+  thumbnailUrl: string;
+  isPublished: boolean;
+  isFeatured: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type FilmInput = {
+  title: string;
+  description?: string;
+  youtubeUrl: string;
+  youtubeVideoId: string;
+  thumbnailUrl?: string;
+  isPublished: boolean;
+  sortOrder: number;
+};
+
+
+export type BlogPostStatus = "draft" | "published";
+
+export type BlogPost = {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: Record<string, unknown>;
+
+  cover_image: string;
+  cover_image_path: string;
+  cover_alt: string;
+
+  category: string;
+  tags: string[];
+
+  author: string;
+  status: BlogPostStatus;
+  is_featured: boolean;
+
+  published_at: string | null;
+
+  seo_title: string;
+  seo_description: string;
+
+  created_at: string;
+  updated_at: string;
+};
+
+export type BlogPostInput = {
+  title: string;
+  slug: string;
+  excerpt?: string;
+  content: Record<string, unknown>;
+
+  cover_image?: string;
+  cover_image_path?: string;
+  cover_alt?: string;
+
+  category?: string;
+  tags?: string[];
+
+  author?: string;
+  status: BlogPostStatus;
+  is_featured?: boolean;
+
+  published_at?: string | null;
+
+  seo_title?: string;
+  seo_description?: string;
+};
+
 
 
 export type ServiceInput = Omit<Service, "id">;

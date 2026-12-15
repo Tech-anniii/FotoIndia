@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { GalleryItem, GalleryItemInput } from "@/lib/cms-types";
 
+
 const columns = "id, title, category, service_id, image, alt, featured";
 
 function mapGalleryItem(row: Record<string, unknown>): GalleryItem {
@@ -19,6 +20,17 @@ export async function getGallery(client: SupabaseClient): Promise<GalleryItem[]>
   const { data, error } = await client
     .from("gallery")
     .select(columns)
+    .order("created_at", { ascending: true });
+
+  if (error) throw error;
+  return ((data ?? []) as Record<string, unknown>[]).map(mapGalleryItem);
+}
+
+export async function getFeaturedGallery(client: SupabaseClient): Promise<GalleryItem[]> {
+  const { data, error } = await client
+    .from("gallery")
+    .select(columns)
+    .eq("featured", true)
     .order("created_at", { ascending: true });
 
   if (error) throw error;

@@ -12,6 +12,21 @@ export async function getServices(client: SupabaseClient): Promise<Service[]> {
   return (data ?? []) as Service[];
 }
 
+export async function getFeaturedServices(
+  client: SupabaseClient,
+  limit = 6
+): Promise<Service[]> {
+  const { data, error } = await client
+    .from("services")
+    .select("id, title, slug, description, image, alt, featured")
+    .eq("featured", true)
+    .order("created_at", { ascending: true })
+    .limit(limit);
+
+  if (error) throw error;
+  return (data ?? []) as Service[];
+}
+
 export async function getServiceBySlug(
   client: SupabaseClient,
   slug: string

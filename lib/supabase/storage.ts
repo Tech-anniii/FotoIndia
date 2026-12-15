@@ -4,10 +4,25 @@ import { getSupabaseUrl } from "@/lib/supabase/config";
 const BUCKET = "mg-entertainment-media";
 const PUBLIC_PATH = `/storage/v1/object/public/${BUCKET}/`;
 
+function isValidStorageObjectPath(path: string): boolean {
+  if (
+    !path ||
+    path.includes("\\") ||
+    path.includes("..") ||
+    path.startsWith("/")
+  ) {
+    return false;
+  }
+
+  return /^(?:(?:services|gallery|blog|about)\/[^/]+|albums\/[a-z0-9]+(?:-[a-z0-9]+)*\/[^/]+)$/.test(
+    path,
+  );
+}
+
 export type OrphanedStorageImage = {
   path: string;
   name: string;
-  folder: "services" | "gallery";
+  folder: "services" | "gallery" | "blog" | "about" | "albums";
   url: string;
   createdAt: string;
   size: number | null;
@@ -36,9 +51,7 @@ export function getStoragePath(imageUrl: string): string | null {
     const schemeEnd = imageUrl.indexOf("://");
     const pathStart = imageUrl.indexOf("/", schemeEnd + 3);
     const rawPath =
-      pathStart === -1
-        ? "/"
-        : imageUrl.slice(pathStart).split(/[?#]/, 1)[0];
+      pathStart === -1 ? "/" : imageUrl.slice(pathStart).split(/[?#]/, 1)[0];
 
     if (/%(?:2f|5c)/i.test(rawPath)) return null;
 
@@ -54,7 +67,8 @@ export function getStoragePath(imageUrl: string): string | null {
     }
 
     const objectPath = path.slice(PUBLIC_PATH.length);
-    if (!/^(services|gallery)\/[^/]+$/.test(objectPath)) return null;
+
+    if (!isValidStorageObjectPath(objectPath)) return null;
 
     return objectPath;
   } catch {
@@ -87,7 +101,7 @@ export async function deleteStorageImages(
 
 /**
  * Finds and deletes old Storage images that aren't referenced
- * by any Service or Gallery database record.
+ * by any Service, Gallery, or Blog database record.
  *
  * Default grace period: 24 hours.
  */
@@ -112,32 +126,55 @@ export async function findOrphanedStorageImages(
   const cutoffTime = Date.now() - gracePeriodHours * 60 * 60 * 1000;
 
   const orphanedImages: OrphanedStorageImage[] = [];
-  const folders = ["services", "gallery"] as const;
 
-  for (const folder of folders) {
+  const folders = ["services", "gallery", "blog", "about", "albums"] as const;
+
+  async function scanFolder(
+    folderPath: string,
+    rootFolder: (typeof folders)[number],
+  ): Promise<void> {
     let offset = 0;
     const limit = 100;
 
     while (true) {
-      const { data, error } = await client.storage.from(BUCKET).list(folder, {
-        limit,
-        offset,
-        sortBy: {
-          column: "created_at",
-          order: "asc",
-        },
-      });
+      const { data, error } = await client.storage
+        .from(BUCKET)
+        .list(folderPath, {
+          limit,
+          offset,
+          sortBy: {
+            column: "created_at",
+            order: "asc",
+          },
+        });
 
       if (error) {
-        throw new Error(`Unable to scan ${folder} images: ${error.message}`);
+        throw new Error(
+          `Unable to scan ${folderPath} images: ${error.message}`,
+        );
       }
 
       const files = data ?? [];
 
       for (const file of files) {
-        if (!file.id || !file.created_at) continue;
+        // Album folders are returned as entries without a file ID.
+        if (!file.id) {
+          if (
+            rootFolder === "albums" &&
+            /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(file.name)
+          ) {
+            await scanFolder(`${folderPath}/${file.name}`, rootFolder);
+          }
 
-        const filePath = `${folder}/${file.name}`;
+          continue;
+        }
+
+        if (!file.created_at) continue;
+
+        const filePath = `${folderPath}/${file.name}`;
+
+        if (!isValidStorageObjectPath(filePath)) continue;
+
         const createdAt = new Date(file.created_at).getTime();
 
         if (!Number.isFinite(createdAt) || createdAt > cutoffTime) {
@@ -153,7 +190,7 @@ export async function findOrphanedStorageImages(
         orphanedImages.push({
           path: filePath,
           name: file.name,
-          folder,
+          folder: rootFolder,
           url: publicUrlData.publicUrl,
           createdAt: file.created_at,
           size:
@@ -171,6 +208,10 @@ export async function findOrphanedStorageImages(
     }
   }
 
+  for (const folder of folders) {
+    await scanFolder(folder, folder);
+  }
+
   return orphanedImages;
 }
 
@@ -185,9 +226,7 @@ export async function deleteOrphanedStorageImages(
   const safePaths = [
     ...new Set(
       paths.filter(
-        (path) =>
-          /^(services|gallery)\/[^/]+$/.test(path) &&
-          !path.includes(".."),
+        (path) => isValidStorageObjectPath(path) && !path.includes(".."),
       ),
     ),
   ];
@@ -196,9 +235,7 @@ export async function deleteOrphanedStorageImages(
     return 0;
   }
 
-  const { data, error } = await client.storage
-    .from(BUCKET)
-    .remove(safePaths);
+  const { data, error } = await client.storage.from(BUCKET).remove(safePaths);
 
   if (error) {
     throw error;
@@ -206,4 +243,3 @@ export async function deleteOrphanedStorageImages(
 
   return data?.length ?? 0;
 }
-

@@ -23,39 +23,21 @@ export type BusinessInfo = {
 export const businessInfo = {
   name: "FotoIndia",
   websiteUrl: "https://fotoindia.in",
-  googleMapsUrl: "https://maps.app.goo.gl/EttkhRBLArBnJLTj8",
+  googleMapsUrl: "",
   phone: {
-    display: "+91 98440 93173",
-    e164: "+919844093173",
-    telephoneUrl: "tel:+919844093173",
-    whatsappUrl: "https://wa.me/919844093173",
+    display: "9845207421",
+    e164: "+919845207421",
+    telephoneUrl: "tel:+919845207421",
+    whatsappUrl: "https://wa.me/919845207421",
   },
   address: {
-    full: "65/B, Sri Krishnadevaraya Road, Near Hoshalli Metro Station, Hoshalli Extension, Hosahalli Extension, Vijayanagar, Bengaluru, Karnataka 560040, India",
-    streetAddress:
-      "65/B, Sri Krishnadevaraya Road, Near Hoshalli Metro Station, Hoshalli Extension, Hosahalli Extension, Vijayanagar",
+    full: "65/B, Pipeline Road, Vijayanagar, Bangalore 560040",
+    streetAddress: "65/B, Pipeline Road",
     neighborhood: "Vijayanagar",
-    locality: "Bengaluru",
+    locality: "Bangalore",
     region: "Karnataka",
     postalCode: "560040",
     country: "IN",
   },
-  email: "info@mgentertainment.in",
+  email: "Madhanmb96@gmail.com",
 } as const satisfies BusinessInfo;
-
-export const siteConfig = {
-  name: businessInfo.name,
-  tagline: "We Capture. We Create. We Celebrate.",
-  description:
-    "FotoIndia is a Bengaluru-based photography, videography and event entertainment company creating memorable experiences and visual stories.",
-  location: businessInfo.address.full,
-  city: businessInfo.address.locality,
-  phone: businessInfo.phone.display,
-  email: businessInfo.email,
-  whatsapp: businessInfo.phone.e164.replace("+", ""),
-  social: {
-    instagram: "#",
-    facebook: "#",
-    youtube: "#",
-  },
-};

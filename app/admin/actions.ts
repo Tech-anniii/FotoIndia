@@ -1,11 +1,29 @@
 "use server";
 
 import type {
-  BookingInquiryInput,
+   BookingInquiryInput,
   BookingStatus,
   GalleryItemInput,
   ServiceInput,
+  CoupleAlbumInput,
+  CoupleAlbumImageInput,
+  FilmInput,
 } from "@/lib/cms-types";
+import {
+  createCoupleAlbum,
+  updateCoupleAlbum,
+  deleteCoupleAlbum,
+  addCoupleAlbumImages,
+  updateCoupleAlbumImageOrder,
+  deleteCoupleAlbumImage,
+} from "@/lib/supabase/albums";
+
+import {
+  createFilm,
+  updateFilm,
+  deleteFilm,
+  setFeaturedFilm,
+} from "@/lib/supabase/films";
 import { updateBookingStatus } from "@/lib/supabase/bookings";
 import { requireAdministratorClient } from "@/lib/supabase/admin";
 import {
@@ -204,5 +222,91 @@ export async function updateBookingStatusAction(
 
   return runMutation("update booking status", () =>
     updateBookingStatus(client, id, status),
+  );
+}
+
+// Couple album actions
+
+export async function createCoupleAlbumAction(input: CoupleAlbumInput) {
+  const client = await requireAdministratorClient();
+
+  return runMutation("create couple album", () =>
+    createCoupleAlbum(client, input),
+  );
+}
+
+export async function updateCoupleAlbumAction(
+  id: string,
+  input: CoupleAlbumInput,
+) {
+  const client = await requireAdministratorClient();
+
+  return runMutation("update couple album", () =>
+    updateCoupleAlbum(client, id, input),
+  );
+}
+
+export async function deleteCoupleAlbumAction(id: string) {
+  const client = await requireAdministratorClient();
+
+  return runMutation("delete couple album", () =>
+    deleteCoupleAlbum(client, id),
+  );
+}
+
+export async function addCoupleAlbumImagesAction(
+  images: CoupleAlbumImageInput[],
+) {
+  const client = await requireAdministratorClient();
+
+  return runMutation("add couple album images", () =>
+    addCoupleAlbumImages(client, images),
+  );
+}
+
+export async function updateCoupleAlbumImageOrderAction(
+  id: string,
+  sortOrder: number,
+) {
+  const client = await requireAdministratorClient();
+
+  return runMutation("update album image order", () =>
+    updateCoupleAlbumImageOrder(client, id, sortOrder),
+  );
+}
+
+export async function deleteCoupleAlbumImageAction(id: string) {
+  const client = await requireAdministratorClient();
+
+  return runMutation("delete album image", () =>
+    deleteCoupleAlbumImage(client, id),
+  );
+}
+
+// Film actions
+
+export async function createFilmAction(input: FilmInput) {
+  const client = await requireAdministratorClient();
+
+  return runMutation("create film", () => createFilm(client, input));
+}
+
+export async function updateFilmAction(id: string, input: FilmInput) {
+  const client = await requireAdministratorClient();
+
+  return runMutation("update film", () => updateFilm(client, id, input));
+}
+
+export async function deleteFilmAction(id: string) {
+  const client = await requireAdministratorClient();
+
+  return runMutation("delete film", () => deleteFilm(client, id));
+}
+
+export async function setFeaturedFilmAction(id: string) {
+  const client = await requireAdministratorClient();
+
+  return runMutation("set featured film", () =>
+    setFeaturedFilm(client, id),
   );
 }

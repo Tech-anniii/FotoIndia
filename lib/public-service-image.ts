@@ -1,6 +1,9 @@
 const SUPABASE_PUBLIC_IMAGE_PATHS = [
   "/storage/v1/object/public/mg-entertainment-media/services/",
   "/storage/v1/object/public/mg-entertainment-media/gallery/",
+  "/storage/v1/object/public/mg-entertainment-media/about/",
+  "/storage/v1/object/public/mg-entertainment-media/albums/",
+  "/storage/v1/object/public/mg-entertainment-media/blog/",
 ];
 
 export const SUPABASE_PUBLIC_IMAGE_PATTERNS = SUPABASE_PUBLIC_IMAGE_PATHS.map(

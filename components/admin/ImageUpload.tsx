@@ -8,7 +8,7 @@ type ImageUploadProps = {
   value: string;
   alt: string;
   onChange: (url: string) => void;
-  folder: "services" | "gallery";
+  folder: "services" | "gallery" | "blog" | "about";
 };
 
 const BUCKET = "mg-entertainment-media";

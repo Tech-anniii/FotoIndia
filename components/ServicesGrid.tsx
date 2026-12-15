@@ -1,23 +1,44 @@
-import Link from "next/link";
 import { PublicServiceImage } from "@/components/PublicServiceImage";
-import { getServices } from "@/lib/supabase/services";
+import { ServiceTiltCard } from "@/components/ServiceTiltCard";
+import { getFeaturedServices, getServices } from "@/lib/supabase/services";
 import { createClient } from "@/lib/supabase/server";
 import { getServicePath } from "@/lib/service-slug";
 
-export default async function ServicesGrid() {
+type ServicesGridProps = {
+  featuredOnly?: boolean;
+};
+
+export default async function ServicesGrid({
+  featuredOnly = false,
+}: ServicesGridProps) {
   let services;
 
   try {
-    services = await getServices(await createClient());
+    const client = await createClient();
+
+    services = featuredOnly
+      ? await getFeaturedServices(client, 6)
+      : await getServices(client);
   } catch {
     return <EmptyState text="Services are temporarily unavailable." />;
   }
 
-  if (!services.length) return <EmptyState text="No services available yet." />;
+  if (!services.length) {
+    return (
+      <EmptyState
+        text={
+          featuredOnly
+            ? "Featured services will be available soon."
+            : "No services available yet."
+        }
+      />
+    );
+  }
 
   const visibleServices = services.filter((service) =>
     getServicePath(service.slug),
   );
+
   const invalidCount = services.length - visibleServices.length;
 
   if (invalidCount > 0) {
@@ -31,41 +52,33 @@ export default async function ServicesGrid() {
   }
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {visibleServices.map((service) => {
+    <div className="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
+      {visibleServices.map((service, index) => {
         const href = getServicePath(service.slug);
         if (!href) return null;
 
+        const imageSlot = service.image ? (
+          <PublicServiceImage
+            src={service.image}
+            alt={service.alt}
+            sizes="(max-width: 639px) calc(100vw - 2.5rem), (max-width: 1023px) calc((100vw - 5.5rem) / 2), (max-width: 1375px) calc((100vw - 9rem) / 3), 411px"
+            className="object-cover transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center text-xs uppercase tracking-[0.2em] text-[#79695d]">
+            Image coming soon
+          </div>
+        );
+
         return (
-          <Link
+          <ServiceTiltCard
             key={service.id}
             href={href}
-            className="group overflow-hidden rounded-2xl border border-black/10 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl"
-          >
-            <div className="relative aspect-[4/3] overflow-hidden bg-[#e7e0d6]">
-              {service.image ? (
-                <PublicServiceImage
-                  src={service.image}
-                  alt={service.alt}
-                  sizes="(max-width: 639px) calc(100vw - 2.5rem), (max-width: 1023px) calc((100vw - 5.5rem) / 2), (max-width: 1375px) calc((100vw - 9rem) / 3), 411px"
-                  className="object-cover transition duration-500 group-hover:scale-105"
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center text-sm text-black/60">
-                  Image coming soon
-                </div>
-              )}
-            </div>
-            <div className="p-6">
-              <h3 className="break-words text-xl font-serif">{service.title}</h3>
-              <p className="mt-3 break-words text-sm leading-6 text-black/60">
-                {service.description}
-              </p>
-              <span className="mt-5 inline-block text-sm font-medium">
-                Explore →
-              </span>
-            </div>
-          </Link>
+            title={service.title}
+            description={service.description}
+            index={index}
+            imageSlot={imageSlot}
+          />
         );
       })}
     </div>
@@ -73,5 +86,9 @@ export default async function ServicesGrid() {
 }
 
 function EmptyState({ text }: { text: string }) {
-  return <div className="py-16 text-center"><p className="text-black/60">{text}</p></div>;
+  return (
+    <div className="rounded-2xl border border-[#392b24]/10 bg-[#fffdf9]/60 py-16 text-center">
+      <p className="text-sm tracking-wide text-[#79695d]">{text}</p>
+    </div>
+  );
 }
