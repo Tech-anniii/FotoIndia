@@ -48,6 +48,7 @@ import AboutTeamManager from "@/components/admin/AboutTeamManager";
 import AboutTeamImageSelector from "@/components/admin/AboutTeamImageSelector";
 import HomepageHeroManager from "@/components/admin/HomepageHeroManager";
 import { getHomepageHeroSlides } from "@/lib/supabase/homepage-hero";
+import StorageManager from "@/components/admin/StorageManager";
 
 type Section =
   | "dashboard"
@@ -58,7 +59,8 @@ type Section =
   | "films"
   | "bookings"
   | "blog"
-  | "about";
+  | "about"
+  | "storage";
 const sectionLabels: Record<Section, string> = {
   dashboard: "Dashboard",
   "homepage-hero": "Homepage Hero Carousel",
@@ -69,6 +71,7 @@ const sectionLabels: Record<Section, string> = {
   bookings: "Bookings",
   blog: "Blog",
   about: "About",
+  storage: "Storage",
 };
 type ValidationError = {
   field: "service-title" | "service-slug" | "gallery-title" | "gallery-service";
@@ -622,6 +625,7 @@ export default function AdminDashboard() {
     "blog",
     "about",
     "bookings",
+    "storage"
   ];
   if (loading)
     return (
@@ -951,6 +955,8 @@ export default function AdminDashboard() {
                 </div>
               </div>
             )}
+
+            {section === "storage" && <StorageManager />}
           </div>
         </main>
       </div>
