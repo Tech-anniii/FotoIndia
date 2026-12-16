@@ -4,6 +4,8 @@ import type {
    BookingInquiryInput,
   BookingStatus,
   GalleryItemInput,
+  HomepageHeroSlideInput,
+  HomepageHeroSlideUpdate,
   ServiceInput,
   CoupleAlbumInput,
   CoupleAlbumImageInput,
@@ -36,6 +38,13 @@ import {
   deleteService,
   updateService,
 } from "@/lib/supabase/services";
+import {
+  createHomepageHeroSlides,
+  deleteHomepageHeroSlide,
+  getHomepageHeroSlide,
+  updateHomepageHeroSlide,
+} from "@/lib/supabase/homepage-hero";
+import { deleteStorageImages, getStoragePath } from "@/lib/supabase/storage";
 
 
 import { createClient } from "@/lib/supabase/server";
@@ -52,6 +61,59 @@ async function runMutation<T>(
       errorName: error instanceof Error ? error.name : "UnknownError",
     });
     throw new Error(`Unable to ${name}. Please try again.`);
+  }
+}
+
+const HOMEPAGE_HERO_IMAGE_PATH =
+  /^homepage-hero\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\.(?:jpe?g|png|webp|avif)$/i;
+
+function validateHomepageHeroSlideInput(input: HomepageHeroSlideInput) {
+  if (
+    !input ||
+    typeof input.imageUrl !== "string" ||
+    typeof input.imagePath !== "string" ||
+    !HOMEPAGE_HERO_IMAGE_PATH.test(input.imagePath) ||
+    getStoragePath(input.imageUrl) !== input.imagePath
+  ) {
+    throw new Error("Invalid homepage hero image or storage path.");
+  }
+
+  if (typeof input.alt !== "string" || input.alt.length > 500) {
+    throw new Error("Homepage hero alt text must be 500 characters or fewer.");
+  }
+
+  if (
+    !Number.isSafeInteger(input.sortOrder) ||
+    input.sortOrder < 0 ||
+    input.sortOrder > 2_147_483_647
+  ) {
+    throw new Error("Invalid homepage hero display order.");
+  }
+
+  if (typeof input.isPublished !== "boolean") {
+    throw new Error("Invalid homepage hero publication status.");
+  }
+}
+
+function validateHomepageHeroSlideUpdate(input: HomepageHeroSlideUpdate) {
+  if (
+    !input ||
+    typeof input.alt !== "string" ||
+    input.alt.length > 500
+  ) {
+    throw new Error("Homepage hero alt text must be 500 characters or fewer.");
+  }
+
+  if (
+    !Number.isSafeInteger(input.sortOrder) ||
+    input.sortOrder < 0 ||
+    input.sortOrder > 2_147_483_647
+  ) {
+    throw new Error("Invalid homepage hero display order.");
+  }
+
+  if (typeof input.isPublished !== "boolean") {
+    throw new Error("Invalid homepage hero publication status.");
   }
 }
 
@@ -97,6 +159,72 @@ export async function deleteGalleryItemAction(id: string) {
   );
 }
 
+export async function createHomepageHeroSlidesAction(
+  inputs: HomepageHeroSlideInput[],
+) {
+  const client = await requireAdministratorClient();
+
+  if (!Array.isArray(inputs) || inputs.length === 0) {
+    throw new Error("Select at least one homepage hero image.");
+  }
+
+  inputs.forEach(validateHomepageHeroSlideInput);
+
+  return runMutation("create homepage hero slides", () =>
+    createHomepageHeroSlides(client, inputs),
+  );
+}
+
+export async function updateHomepageHeroSlideAction(
+  id: string,
+  input: HomepageHeroSlideUpdate,
+) {
+  const client = await requireAdministratorClient();
+  validateHomepageHeroSlideUpdate(input);
+
+  return runMutation("update homepage hero slide", () =>
+    updateHomepageHeroSlide(client, id, input),
+  );
+}
+
+export async function deleteHomepageHeroSlideAction(id: string) {
+  const client = await requireAdministratorClient();
+
+  return runMutation("delete homepage hero slide", async () => {
+    const slide = await getHomepageHeroSlide(client, id);
+
+    if (!slide) {
+      throw new Error("Homepage hero slide was not found.");
+    }
+
+    if (getStoragePath(slide.imageUrl) !== slide.imagePath) {
+      throw new Error("The slide image path could not be validated.");
+    }
+
+    const deletedSlide = await deleteHomepageHeroSlide(client, id);
+
+    try {
+      await deleteStorageImages(client, [deletedSlide.imageUrl]);
+      return { storageRemoved: true };
+    } catch (cleanupError) {
+      console.error("Homepage hero image cleanup failed.", {
+        slideId: deletedSlide.id,
+        errorName:
+          cleanupError instanceof Error
+            ? cleanupError.name
+            : "UnknownError",
+      });
+
+      return {
+        storageRemoved: false,
+        warning:
+          cleanupError instanceof Error
+            ? cleanupError.message
+            : "The slide was deleted, but its image could not be removed from storage.",
+      };
+    }
+  });
+}
 
 export async function submitBookingInquiryAction(
   input: BookingInquiryInput,

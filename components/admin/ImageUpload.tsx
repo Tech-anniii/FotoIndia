@@ -12,7 +12,6 @@ type ImageUploadProps = {
 };
 
 const BUCKET = "mg-entertainment-media";
-const MAX_SIZE = 10 * 1024 * 1024;
 
 export default function ImageUpload({
   value,
@@ -52,12 +51,6 @@ export default function ImageUpload({
 
     if (!allowedTypes.includes(selected.type)) {
       setError("Please select a JPEG, PNG, WebP, or AVIF image.");
-      setInvalidFile(true);
-      return;
-    }
-
-    if (selected.size > MAX_SIZE) {
-      setError("Image size must be 10 MB or less.");
       setInvalidFile(true);
       return;
     }
@@ -102,8 +95,12 @@ export default function ImageUpload({
       setFile(null);
       setPreview("");
       setUploadSucceeded(true);
-    } catch {
-      setError("Image upload failed. Please try again.");
+    } catch (uploadError) {
+      setError(
+        uploadError instanceof Error && uploadError.message
+          ? uploadError.message
+          : "Image upload failed. Please try again.",
+      );
     } finally {
       setUploading(false);
     }
@@ -121,7 +118,7 @@ export default function ImageUpload({
         <img
           src={preview || value}
           alt={alt.trim() || "Selected image preview"}
-          className="h-48 w-full rounded-xl border object-cover"
+          className="h-48 w-full rounded-xl border bg-[#f1e9e1] object-contain"
         />
       ) : (
         <div className="flex h-40 items-center justify-center rounded-xl border border-dashed text-sm text-gray-600">

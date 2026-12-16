@@ -216,7 +216,7 @@ export default async function HomeGalleryFeature() {
                   alt={featuredPhoto.alt || featuredPhoto.title}
                   sizes="(max-width: 1024px) 92vw, 40vw"
                   layout="fill"
-                  className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[1200ms] ease-out group-hover:scale-[1.045]"
+                  className="absolute inset-0 h-full w-full object-contain object-center"
                 />
               ) : (
                 <div className="absolute inset-0 flex items-center justify-center">

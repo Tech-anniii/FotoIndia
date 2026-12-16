@@ -18,6 +18,30 @@ export type GalleryItem = {
   featured: boolean;
 };
 
+export type HomepageHeroSlide = {
+  id: string;
+  imageUrl: string;
+  imagePath: string;
+  alt: string;
+  sortOrder: number;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type HomepageHeroSlideInput = {
+  imageUrl: string;
+  imagePath: string;
+  alt: string;
+  sortOrder: number;
+  isPublished: boolean;
+};
+
+export type HomepageHeroSlideUpdate = Pick<
+  HomepageHeroSlideInput,
+  "alt" | "sortOrder" | "isPublished"
+>;
+
 export type BookingStatus =
   | "New"
   | "Contacted"

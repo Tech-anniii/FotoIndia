@@ -70,7 +70,7 @@ export function Footer({ carousel }: FooterProps) {
       {/* Architectural Brand Divider with Center Logo Medallion */}
       <div className="relative flex h-px items-center justify-center bg-gradient-to-r from-transparent via-[#c9aaa0]/45 to-transparent">
         <div className="absolute flex h-[86px] w-[86px] items-center justify-center rounded-full border border-[#e4c9bd]/60 bg-[#3b2022] p-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.3)]">
-          <div className="flex h-full w-full items-center justify-center rounded-full border border-[#e4c9bd]/80 bg-[#4f8eb8] px-2 transition-transform duration-500 hover:scale-105">
+          <div className="flex h-full w-full items-center justify-center rounded-full border border-[#e4c9bd]/80 bg-[#d4c0c0] px-2 transition-transform duration-500 hover:scale-105">
             <Image
               src="/images/foto-india-logo.png"
               alt="FotoIndia"

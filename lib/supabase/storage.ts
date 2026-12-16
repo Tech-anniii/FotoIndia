@@ -14,7 +14,7 @@ function isValidStorageObjectPath(path: string): boolean {
     return false;
   }
 
-  return /^(?:(?:services|gallery|blog|about)\/[^/]+|albums\/[a-z0-9]+(?:-[a-z0-9]+)*\/[^/]+)$/.test(
+  return /^(?:(?:services|gallery|blog|about|homepage-hero)\/[^/]+|albums\/[a-z0-9]+(?:-[a-z0-9]+)*\/[^/]+)$/.test(
     path,
   );
 }
@@ -22,7 +22,13 @@ function isValidStorageObjectPath(path: string): boolean {
 export type OrphanedStorageImage = {
   path: string;
   name: string;
-  folder: "services" | "gallery" | "blog" | "about" | "albums";
+  folder:
+    | "services"
+    | "gallery"
+    | "blog"
+    | "about"
+    | "albums"
+    | "homepage-hero";
   url: string;
   createdAt: string;
   size: number | null;
@@ -127,7 +133,14 @@ export async function findOrphanedStorageImages(
 
   const orphanedImages: OrphanedStorageImage[] = [];
 
-  const folders = ["services", "gallery", "blog", "about", "albums"] as const;
+  const folders = [
+    "services",
+    "gallery",
+    "blog",
+    "about",
+    "albums",
+    "homepage-hero",
+  ] as const;
 
   async function scanFolder(
     folderPath: string,

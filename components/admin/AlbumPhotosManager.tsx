@@ -15,7 +15,6 @@ import {
 
 const BUCKET = "mg-entertainment-media";
 const MAX_PHOTOS = 30;
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
@@ -121,11 +120,6 @@ export default function AlbumPhotosManager({
         setErrorMessage(
           `${file.name} has an unsupported format. Use JPEG, PNG, WebP or AVIF.`,
         );
-        continue;
-      }
-
-      if (file.size > MAX_FILE_SIZE) {
-        setErrorMessage(`${file.name} exceeds the 10 MB file limit.`);
         continue;
       }
 
@@ -395,7 +389,7 @@ export default function AlbumPhotosManager({
             Add wedding photos
           </p>
           <p className="mt-1 text-xs text-neutral-500">
-            JPEG, PNG, WebP or AVIF · Maximum 10 MB per photo
+            JPEG, PNG, WebP or AVIF
           </p>
 
           <button
@@ -443,7 +437,7 @@ export default function AlbumPhotosManager({
                   width={400}
                   height={400}
                   unoptimized
-                  className="aspect-square w-full object-cover"
+                  className="aspect-square w-full object-contain"
                 />
 
                 <button
@@ -528,7 +522,7 @@ export default function AlbumPhotosManager({
                       width={400}
                       height={400}
                       unoptimized
-                      className="aspect-square w-full object-cover"
+                      className="aspect-square w-full object-contain"
                     />
 
                     {isCover && (

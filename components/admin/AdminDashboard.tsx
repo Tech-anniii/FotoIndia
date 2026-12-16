@@ -46,9 +46,12 @@ import AboutPageMediaManager from "@/components/admin/AboutPageMediaManager";
 
 import AboutTeamManager from "@/components/admin/AboutTeamManager";
 import AboutTeamImageSelector from "@/components/admin/AboutTeamImageSelector";
+import HomepageHeroManager from "@/components/admin/HomepageHeroManager";
+import { getHomepageHeroSlides } from "@/lib/supabase/homepage-hero";
 
 type Section =
   | "dashboard"
+  | "homepage-hero"
   | "services"
   | "gallery"
   | "albums"
@@ -56,6 +59,17 @@ type Section =
   | "bookings"
   | "blog"
   | "about";
+const sectionLabels: Record<Section, string> = {
+  dashboard: "Dashboard",
+  "homepage-hero": "Homepage Hero Carousel",
+  services: "Services",
+  gallery: "Gallery",
+  albums: "Albums",
+  films: "Films",
+  bookings: "Bookings",
+  blog: "Blog",
+  about: "About",
+};
 type ValidationError = {
   field: "service-title" | "service-slug" | "gallery-title" | "gallery-service";
   message: string;
@@ -437,17 +451,24 @@ export default function AdminDashboard() {
     setSelectedImagePaths([]);
 
     try {
-      const [latestServices, latestGallery, latestBlogPosts] =
+      const [
+        latestServices,
+        latestGallery,
+        latestBlogPosts,
+        latestHomepageHeroSlides,
+      ] =
         await Promise.all([
           getServices(client),
           getGallery(client),
           getAdminBlogPosts(client),
+          getHomepageHeroSlides(client),
         ]);
 
       const referencedImageUrls = [
         ...latestServices.map((item) => item.image),
         ...latestGallery.map((item) => item.image),
         ...getBlogImageUrls(latestBlogPosts),
+        ...latestHomepageHeroSlides.map((item) => item.imageUrl),
       ];
 
       const images = await findOrphanedStorageImages(
@@ -479,7 +500,7 @@ export default function AdminDashboard() {
     const confirmed = window.confirm(
       `Delete ${selectedImagePaths.length} selected image(s)?\n\n` +
         "The database will be checked again before deletion. " +
-        "Images currently referenced by Services, Gallery, or Blog will be preserved.",
+        "Images currently referenced by Services, Gallery, Blog, or the Homepage Hero Carousel will be preserved.",
     );
 
     if (!confirmed) return;
@@ -489,17 +510,24 @@ export default function AdminDashboard() {
     setStatusMessage("");
 
     try {
-      const [latestServices, latestGallery, latestBlogPosts] =
+      const [
+        latestServices,
+        latestGallery,
+        latestBlogPosts,
+        latestHomepageHeroSlides,
+      ] =
         await Promise.all([
           getServices(client),
           getGallery(client),
           getAdminBlogPosts(client),
+          getHomepageHeroSlides(client),
         ]);
 
       const referencedImageUrls = [
         ...latestServices.map((item) => item.image),
         ...latestGallery.map((item) => item.image),
         ...getBlogImageUrls(latestBlogPosts),
+        ...latestHomepageHeroSlides.map((item) => item.imageUrl),
       ];
 
       // Recheck eligibility immediately before deletion.
@@ -586,6 +614,7 @@ export default function AdminDashboard() {
 
   const sections: Section[] = [
     "dashboard",
+    "homepage-hero",
     "services",
     "gallery",
     "albums",
@@ -635,7 +664,7 @@ export default function AdminDashboard() {
                 onClick={() => setSection(item)}
                 dark
               >
-                {item[0].toUpperCase() + item.slice(1)}
+                {sectionLabels[item]}
               </NavButton>
             ))}
           </nav>
@@ -656,7 +685,7 @@ export default function AdminDashboard() {
                   active={section === item}
                   onClick={() => setSection(item)}
                 >
-                  {item[0].toUpperCase() + item.slice(1)}
+                  {sectionLabels[item]}
                 </NavButton>
               ))}
             </nav>
@@ -780,7 +809,7 @@ export default function AdminDashboard() {
                           src={image.url}
                           alt={image.name}
                           loading="lazy"
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-contain"
                         />
                       </div>
 
@@ -887,6 +916,7 @@ export default function AdminDashboard() {
                 onDelete={removeGallery}
               />
             )}
+            {section === "homepage-hero" && <HomepageHeroManager />}
             {section === "bookings" && (
               <Bookings
                 bookings={bookings}
@@ -965,7 +995,14 @@ function Dashboard({
           </div>
         ))}
       </div>
-      <div className="mt-12 flex gap-3">
+      <div className="mt-12 flex flex-wrap gap-3">
+        <button
+          type="button"
+          onClick={() => setSection("homepage-hero")}
+          className="rounded-full bg-black px-5 py-3 text-sm text-white"
+        >
+          Manage Homepage Hero Carousel
+        </button>
         <button
           type="button"
           onClick={() => setSection("services")}
@@ -1308,7 +1345,7 @@ function Gallery({
                   <img
                     src={item.image}
                     alt={item.alt}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
                 </>
               ) : (

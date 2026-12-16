@@ -58,7 +58,12 @@ export default function HeroSection() {
               width={648}
               height={137}
               priority
-              className="mx-auto h-8 w-auto object-contain sm:h-10"
+              style={{
+                width: "420px",
+                maxWidth: "85vw",
+                height: "auto",
+              }}
+              className="mx-auto object-contain"
             />
           </Link>
 

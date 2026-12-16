@@ -388,7 +388,7 @@ export default async function AboutPage() {
                 </span>
               </div>
 
-              <div className="group relative aspect-[4/3] min-h-[220px] overflow-hidden bg-[#f5eee8] sm:aspect-[16/7] sm:min-h-[320px]">
+              <div className="relative aspect-[4/3] min-h-[220px] overflow-hidden bg-[#f5eee8] sm:aspect-[16/7] sm:min-h-[320px]">
                 <Image
                   src={aboutMedia.team_image.imageUrl}
                   alt={
@@ -397,7 +397,7 @@ export default async function AboutPage() {
                   }
                   fill
                   sizes="(max-width: 768px) 100vw, 1200px"
-                  className="object-cover transition-transform duration-1000 group-hover:scale-[1.02]"
+                  className="object-contain"
                 />
               </div>
             </div>

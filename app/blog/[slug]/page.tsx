@@ -215,7 +215,7 @@ export default async function BlogArticlePage({
               priority
               unoptimized={!isOptimizablePublicImage(post.cover_image)}
               sizes="(max-width: 768px) 100vw, 1200px"
-              className="object-cover"
+              className="object-contain"
             />
           ) : (
             <div className="flex h-full items-center justify-center">
