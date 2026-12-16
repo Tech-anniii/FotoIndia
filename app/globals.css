@@ -2523,3 +2523,8 @@ button, input, textarea, select { font: inherit; }
     transform: none;
   }
 }
+
+
+body.admin-route footer {
+  display: none !important;
+}

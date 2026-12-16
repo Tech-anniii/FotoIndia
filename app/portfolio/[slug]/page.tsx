@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getGallery } from "@/lib/supabase/gallery";
 import { PublicServiceImage } from "@/components/PublicServiceImage";
@@ -101,9 +102,8 @@ export default async function PortfolioDetailPage({
       {/* Editorial heading */}
       <section className="portfolio-detail-header">
         <div className="container">
-          <Link href="/portfolio" className="portfolio-detail-back">
-            <span aria-hidden="true">←</span>
-            Back to the portfolio
+          <Link href="/portfolio" className="portfolio-detail-back min-h-11 min-w-11 justify-center" aria-label="Back to the portfolio" title="Back to the portfolio">
+            <ArrowLeft size={18} aria-hidden="true" />
           </Link>
 
           <PortfolioReveal className="portfolio-detail-heading">
@@ -170,9 +170,10 @@ export default async function PortfolioDetailPage({
             {previousItem ? (
               <Link
                 href={`/portfolio/${previousItem.id}`}
+                aria-label={`Previous photograph: ${previousItem.title}`}
                 className="portfolio-detail-nav-link"
               >
-                <span>← Previous photograph</span>
+                <ChevronLeft size={20} aria-hidden="true" />
                 <strong>{previousItem.title}</strong>
               </Link>
             ) : (
@@ -182,9 +183,10 @@ export default async function PortfolioDetailPage({
             {nextItem ? (
               <Link
                 href={`/portfolio/${nextItem.id}`}
+                aria-label={`Next photograph: ${nextItem.title}`}
                 className="portfolio-detail-nav-link portfolio-detail-nav-next"
               >
-                <span>Next photograph →</span>
+                <ChevronRight size={20} aria-hidden="true" />
                 <strong>{nextItem.title}</strong>
               </Link>
             ) : (

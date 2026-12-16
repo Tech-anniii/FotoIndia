@@ -391,18 +391,18 @@ export default function Testimonials() {
                 type="button"
                 onClick={() => scrollTrack("left")}
                 aria-label="Scroll to previous testimonials"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#cfc3b3] bg-[#f1eae1] text-[#211a16] transition-all duration-300 hover:border-[#211a16] hover:bg-[#211a16] hover:text-[#f1eae1] active:scale-95"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#cfc3b3] bg-[#f1eae1] text-[#211a16] transition-all duration-300 hover:border-[#211a16] hover:bg-[#211a16] hover:text-[#f1eae1] active:scale-95"
               >
-                <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.6} />
+                <ArrowLeft aria-hidden="true" className="h-5 w-5" strokeWidth={1.6} />
               </button>
 
               <button
                 type="button"
                 onClick={() => scrollTrack("right")}
                 aria-label="Scroll to next testimonials"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#cfc3b3] bg-[#f1eae1] text-[#211a16] transition-all duration-300 hover:border-[#211a16] hover:bg-[#211a16] hover:text-[#f1eae1] active:scale-95"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#cfc3b3] bg-[#f1eae1] text-[#211a16] transition-all duration-300 hover:border-[#211a16] hover:bg-[#211a16] hover:text-[#f1eae1] active:scale-95"
               >
-                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.6} />
+                <ArrowRight aria-hidden="true" className="h-5 w-5" strokeWidth={1.6} />
               </button>
             </div>
           </div>

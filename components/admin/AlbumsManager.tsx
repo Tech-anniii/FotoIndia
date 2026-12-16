@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Maximize2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
   createCoupleAlbumAction,
@@ -432,9 +433,19 @@ export default function AlbumsManager() {
                             current === album.id ? null : album.id,
                           )
                         }
-                        className="rounded-full bg-[#171513] px-4 py-2 text-sm text-white"
+                        aria-label={
+                          isExpanded
+                            ? `Close photos for ${album.coupleNames}`
+                            : `Manage photos for ${album.coupleNames}`
+                        }
+                        title={isExpanded ? "Close photos" : "Manage photos"}
+                        className="flex h-11 w-11 items-center justify-center rounded-full bg-[#171513] text-white transition-colors hover:bg-[#302820]"
                       >
-                        {isExpanded ? "Close Photos" : "Manage Photos"}
+                        {isExpanded ? (
+                          <X size={19} aria-hidden="true" />
+                        ) : (
+                          <Maximize2 size={19} aria-hidden="true" />
+                        )}
                       </button>
 
                       <button

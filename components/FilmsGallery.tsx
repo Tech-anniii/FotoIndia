@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { X } from "lucide-react";
 
 type FilmItem = {
   id: string;
@@ -131,9 +132,9 @@ export default function FilmsGallery({ films }: FilmsGalleryProps) {
             type="button"
             onClick={() => setActiveFilm(null)}
             aria-label="Close video"
-            className="absolute right-5 top-5 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-2xl text-white transition hover:bg-white/15"
+            className="absolute right-5 top-5 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white transition hover:bg-white/15"
           >
-            ×
+            <X size={19} aria-hidden="true" />
           </button>
 
           <div

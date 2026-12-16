@@ -1,12 +1,21 @@
-import Link from "next/link";
 
+import Link from "next/link";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  Film,
+  Image as ImageIcon,
+} from "lucide-react";
 import { PublicServiceImage } from "@/components/PublicServiceImage";
 import { createClient } from "@/lib/supabase/server";
 import { getFeaturedFilm } from "@/lib/supabase/films";
 import { getPublicFeaturedGallery } from "@/lib/supabase/public-gallery";
 
 export default async function HomeGalleryFeature() {
-  type GalleryPhoto = Awaited<ReturnType<typeof getPublicFeaturedGallery>>[number];
+  type GalleryPhoto = Awaited<
+    ReturnType<typeof getPublicFeaturedGallery>
+  >[number];
+
   type FeaturedFilm = Awaited<ReturnType<typeof getFeaturedFilm>>;
 
   let featuredPhoto: GalleryPhoto | null = null;
@@ -21,8 +30,7 @@ export default async function HomeGalleryFeature() {
     ]);
 
     if (galleryResult.status === "fulfilled") {
-      featuredPhoto =
-        galleryResult.value[0] ?? null;
+      featuredPhoto = galleryResult.value[0] ?? null;
     }
 
     if (filmResult.status === "fulfilled") {
@@ -39,177 +47,249 @@ export default async function HomeGalleryFeature() {
   return (
     <section
       id="gallery"
-      className="gallery-showcase relative isolate overflow-hidden bg-[#17120f] px-5 py-24 text-[#f4eee6] sm:px-8 md:py-32 lg:px-12"
+      aria-labelledby="gallery-heading"
+      className="relative isolate overflow-hidden bg-[#e9e0d5] px-5 py-20 text-[#1d1a17] sm:px-8 sm:py-24 lg:px-12 lg:py-32"
     >
-      {/* Background atmosphere */}
-      <div className="gallery-glow gallery-glow-one" />
-      <div className="gallery-glow gallery-glow-two" />
+      {/* Ambient background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-40 top-20 h-[500px] w-[500px] rounded-full bg-[var(--accent)]/[0.07] blur-[140px]"
+      />
 
-      <div className="relative z-10 mx-auto max-w-[1400px]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-40 -left-40 h-[420px] w-[420px] rounded-full bg-[var(--accent)]/[0.05] blur-[130px]"
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1440px]">
+
         {/* Editorial heading */}
-        <div className="gallery-heading mb-16 grid gap-8 lg:mb-20 lg:grid-cols-[1fr_330px] lg:items-end">
-          <div>
-            <div className="mb-6 flex items-center gap-4">
-              <span className="h-px w-12 bg-[#c5a27e]" />
-              <p className="text-[10px] uppercase tracking-[0.4em] text-[#c5a27e]">
-                Foto India — Visual Stories
-              </p>
+        <div className="mb-12 grid gap-8 border-b border-[#1d1a17]/15 pb-9 md:mb-16 md:grid-cols-12 md:items-end lg:pb-12">
+
+          <div className="md:col-span-8">
+            <div className="mb-5 flex items-center gap-3">
+              <span className="h-px w-9 bg-[var(--accent)]" />
+              <span className="text-[9px] font-medium uppercase tracking-[0.35em] text-[var(--accent)]">
+                The Art of Visual Storytelling
+              </span>
             </div>
 
-            <h2 className="font-serif text-[clamp(3.5rem,9vw,8.5rem)] leading-[0.85] tracking-[-0.065em]">
-              Moments
+            <h2
+              id="gallery-heading"
+              className="max-w-3xl font-serif text-4xl leading-[1.12] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl"
+            >
+              Not just photographs.
               <br />
-              <span className="gallery-outline-text italic">become</span>{" "}
-              <span className="italic text-[#c5a27e]">timeless.</span>
+              <span className="italic text-[var(--accent)]">
+                Stories that stay.
+              </span>
             </h2>
           </div>
 
-          <div className="lg:pb-3">
-            <p className="max-w-sm text-sm leading-7 text-white/55">
-              Some moments deserve more than a photograph. They deserve to be
-              felt, remembered and experienced all over again.
+          <div className="flex flex-col items-start gap-5 md:col-span-4 md:items-end md:text-right">
+            <p className="max-w-sm text-sm leading-7 text-[var(--muted)]">
+              A collection of fleeting moments, honest emotions and
+              beautiful stories captured through our lens.
             </p>
 
             <Link
               href="/portfolio"
-              className="gallery-text-link mt-6 inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[#d8b994]"
+              className="group inline-flex items-center gap-3 border-b border-[var(--accent)]/50 pb-2 text-[10px] font-medium uppercase tracking-[0.24em] text-[var(--accent)] transition-colors hover:border-[#398231] hover:text-[#398231]"
             >
-              Discover our work
-              <span aria-hidden="true">↗</span>
+              Explore the portfolio
+              <ArrowUpRight
+                size={15}
+                strokeWidth={1.5}
+                className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+              />
             </Link>
           </div>
         </div>
 
-        {/* Cinematic composition */}
-        <div className="grid items-center gap-14 lg:grid-cols-[0.88fr_1.12fr] lg:gap-20">
-          {/* Featured photograph */}
-          <div className="gallery-photo-wrap relative mx-auto w-full max-w-[510px] lg:mx-0">
-            <div className="gallery-photo-card relative">
-              <div className="gallery-photo-inner relative aspect-[4/5] overflow-hidden rounded-[4px] border border-white/15 bg-[#30251d] p-2">
-                <div className="relative h-full w-full overflow-hidden">
-                  {featuredPhoto?.image ? (
-                    <PublicServiceImage
-                      src={featuredPhoto.image}
-                      alt={featuredPhoto.alt || featuredPhoto.title}
-                      sizes="(max-width: 1024px) 90vw, 42vw"
-                      layout="intrinsic"
-                      width={1200}
-                      height={1500}
-                      className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-sm text-white/50">
-                      Featured photography coming soon
-                    </div>
-                  )}
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-white/5" />
-
-                  <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
-                    <p className="text-[9px] uppercase tracking-[0.35em] text-white/65">
-                      The Art of Photography
-                    </p>
-
-                    <h3 className="mt-3 max-w-sm font-serif text-3xl leading-tight sm:text-4xl">
-                      {featuredPhoto?.title || "A moment, forever."}
-                    </h3>
-
-                    {featuredPhoto?.category && (
-                      <p className="mt-3 text-[10px] uppercase tracking-[0.2em] text-[#d8b994]">
-                        {featuredPhoto.category}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Floating editorial label */}
-            <div className="gallery-floating-label absolute -right-3 top-10 z-20 flex h-24 w-24 items-center justify-center rounded-full border border-[#c5a27e]/50 bg-[#282019]/90 text-center shadow-2xl backdrop-blur-md sm:-right-8 sm:h-32 sm:w-32">
-              <div>
-                <span className="block font-serif text-3xl italic text-[#d8b994]">
-                  01
-                </span>
-                <span className="mt-1 block text-[8px] uppercase tracking-[0.2em] text-white/65">
-                  Captured
-                  <br />
-                  moments
-                </span>
-              </div>
-            </div>
-
-            <span className="absolute -bottom-8 -left-2 -z-10 h-3/4 w-3/4 border border-[#c5a27e]/20 sm:-left-7" />
-          </div>
+        {/* Main exhibition */}
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-stretch lg:gap-10">
 
           {/* Featured film */}
-          <div className="gallery-film-wrap relative min-w-0">
+          <div className="flex flex-col lg:col-span-7">
+
             <div className="mb-5 flex items-center justify-between gap-4">
-              <div>
-                <p className="text-[9px] uppercase tracking-[0.35em] text-[#c5a27e]">
-                  Beyond the still frame
-                </p>
-                <h3 className="mt-2 font-serif text-3xl sm:text-4xl">
-                  {featuredFilm?.title || "Stories in motion"}
-                </h3>
+              <div className="flex items-center gap-3">
+                <Film
+                  size={17}
+                  strokeWidth={1.4}
+                  className="text-[var(--accent)]"
+                />
+                <div>
+                  <p className="text-[9px] uppercase tracking-[0.28em] text-[var(--accent)]">
+                    In motion
+                  </p>
+                  <h3 className="mt-1 font-serif text-xl sm:text-2xl">
+                    {featuredFilm?.title || "Stories in motion"}
+                  </h3>
+                </div>
               </div>
-
-              <span className="hidden text-[9px] uppercase tracking-[0.25em] text-white/35 sm:block">
-                Featured Film / 01
-              </span>
-            </div>
-
-            <div className="gallery-video-shell relative rounded-[5px] border border-[#c5a27e]/35 bg-gradient-to-br from-[#57412e] via-[#2b211a] to-[#17120f] p-2 sm:p-3">
-              <div className="gallery-video-frame relative aspect-video overflow-hidden bg-black">
-                {videoEmbedUrl ? (
-                  <iframe
-                    src={videoEmbedUrl}
-                    title={featuredFilm?.title || "Foto India featured film"}
-                    className="absolute inset-0 h-full w-full"
-                    allow="autoplay; encrypted-media; picture-in-picture; web-share"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allowFullScreen
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="font-serif text-5xl italic text-[#c5a27e]">
-                      Film
-                    </span>
-                    <p className="mt-3 text-xs text-white/45">
-                      Select a published featured film in Admin.
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <div className="pointer-events-none absolute -bottom-3 -right-3 -z-10 h-2/3 w-2/3 border-b border-r border-[#c5a27e]/35" />
-            </div>
-
-            <div className="mt-6 flex items-center justify-between gap-4">
-              <p className="max-w-xs text-xs leading-6 text-white/45">
-                Every emotion. Every detail. Every story, brought to life.
-              </p>
 
               <Link
                 href="/films"
-                className="gallery-text-link shrink-0 text-[10px] uppercase tracking-[0.2em] text-[#d8b994]"
+                aria-label="Explore all films"
+                className="group inline-flex items-center gap-2 text-[9px] uppercase tracking-[0.2em] text-[var(--accent)] transition-colors hover:text-[#398231]"
               >
-                View all films ↗
+                All films
+                <ArrowUpRight
+                  size={14}
+                  className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+                />
               </Link>
+            </div>
+
+            <div className="group relative aspect-video overflow-hidden border border-[#1d1a17]/10 bg-[#f5eee8] shadow-[0_18px_48px_rgba(29,26,23,0.08)] lg:flex-1 lg:aspect-auto lg:min-h-[430px]">
+
+              {videoEmbedUrl ? (
+                <iframe
+                  src={videoEmbedUrl}
+                  title={featuredFilm?.title || "FotoIndia featured film"}
+                  className="absolute inset-0 h-full w-full"
+                  allow="autoplay; encrypted-media; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                  loading="lazy"
+                />
+              ) : (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#f5eee8] text-center">
+                  <Film
+                    size={32}
+                    strokeWidth={1}
+                    className="mb-5 text-[var(--accent)]"
+                  />
+                  <p className="font-serif text-3xl italic text-[#1d1a17]">
+                    Cinema in motion
+                  </p>
+                  <p className="mt-3 text-xs text-[var(--muted)]">
+                    Select a published featured film in Admin.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4 flex items-center justify-between border-t border-[#1d1a17]/15 pt-4">
+              <span className="text-[9px] uppercase tracking-[0.24em] text-[var(--muted)]">
+                Photography & Films
+              </span>
+              <span className="font-serif text-sm italic text-[var(--accent)]">
+                Every frame has a feeling.
+              </span>
+            </div>
+          </div>
+
+          {/* Featured photograph */}
+          <div className="flex flex-col lg:col-span-5">
+
+            <div className="mb-5 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <ImageIcon
+                  size={17}
+                  strokeWidth={1.4}
+                  className="text-[var(--accent)]"
+                />
+                <div>
+                  <p className="text-[9px] uppercase tracking-[0.28em] text-[var(--accent)]">
+                    In a still
+                  </p>
+                  <h3 className="mt-1 font-serif text-xl sm:text-2xl">
+                    A moment, forever.
+                  </h3>
+                </div>
+              </div>
+
+              {featuredPhoto?.category && (
+                <span className="text-[9px] uppercase tracking-[0.18em] text-[var(--muted)]">
+                  {featuredPhoto.category}
+                </span>
+              )}
+            </div>
+
+            <div className="group relative min-h-[350px] flex-1 overflow-hidden border border-[#1d1a17]/10 bg-[#f5eee8] shadow-[0_18px_48px_rgba(29,26,23,0.08)] sm:min-h-[430px]">
+
+              {featuredPhoto?.image ? (
+                <PublicServiceImage
+                  src={featuredPhoto.image}
+                  alt={featuredPhoto.alt || featuredPhoto.title}
+                  sizes="(max-width: 1024px) 92vw, 40vw"
+                  layout="fill"
+                  className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[1200ms] ease-out group-hover:scale-[1.045]"
+                />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <p className="font-serif text-xl italic text-[var(--muted)]">
+                    Featured photography coming soon
+                  </p>
+                </div>
+              )}
+
+              {featuredPhoto?.image && (
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1d1a17]/85 via-transparent to-[#1d1a17]/10" />
+              )}
+
+              <div className={`absolute inset-x-0 bottom-0 p-6 sm:p-8 ${featuredPhoto?.image ? "text-[#f5eee8]" : "text-[#1d1a17]"}`}>
+                <p className={`mb-3 text-[9px] uppercase tracking-[0.3em] ${featuredPhoto?.image ? "text-[#e9e0d5]" : "text-[var(--accent)]"}`}>
+                  A photograph by FotoIndia
+                </p>
+
+                <h4 className="max-w-sm font-serif text-2xl leading-snug sm:text-3xl">
+                  {featuredPhoto?.title || "A moment, forever."}
+                </h4>
+
+                <Link
+                  href="/portfolio"
+                  className={`pointer-events-auto mt-5 inline-flex items-center gap-3 text-[9px] font-medium uppercase tracking-[0.22em] transition-colors ${featuredPhoto?.image ? "text-white/90 hover:text-[#e9e0d5]" : "text-[var(--accent)] hover:text-[#398231]"}`}
+                >
+                  View the collection
+                  <ArrowRight
+                    size={14}
+                    strokeWidth={1.5}
+                    className="transition-transform duration-300 group-hover:translate-x-1"
+                  />
+                </Link>
+              </div>
+
+              <span className={`pointer-events-none absolute right-5 top-5 font-serif text-xs italic tracking-widest ${featuredPhoto?.image ? "text-white/75" : "text-[var(--muted)]"}`}>
+                FotoIndia · 01
+              </span>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between border-t border-[#1d1a17]/15 pt-4">
+              <span className="text-[9px] uppercase tracking-[0.24em] text-[var(--muted)]">
+                The art of a still moment
+              </span>
+              <span className="font-serif text-sm italic text-[var(--accent)]">
+                Made to remember.
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Bottom signature */}
-        <div className="mt-24 flex flex-col items-center gap-5 border-t border-white/10 pt-8 text-center sm:mt-32">
-          <p className="font-serif text-2xl italic text-white/65 sm:text-3xl">
-            Your story, beautifully told.
-          </p>
+        {/* Closing editorial CTA */}
+        <div className="mt-16 flex flex-col items-start justify-between gap-7 border-t border-[#1d1a17]/15 pt-9 sm:mt-20 sm:flex-row sm:items-center">
+
+          <div>
+            <p className="mb-2 text-[9px] uppercase tracking-[0.3em] text-[var(--accent)]">
+              Your story deserves to be remembered
+            </p>
+            <p className="font-serif text-2xl italic text-[#1d1a17] sm:text-3xl">
+              Let&apos;s create something meaningful.
+            </p>
+          </div>
+
           <Link
             href="/booking"
-            className="gallery-booking-link rounded-full border border-[#c5a27e]/60 px-8 py-4 text-[10px] uppercase tracking-[0.25em] text-[#e2c6a5]"
+            className="group inline-flex min-h-12 items-center gap-4 border border-[var(--accent)]/50 px-6 py-3 text-[9px] font-medium uppercase tracking-[0.22em] text-[var(--accent)] transition-all duration-300 hover:border-[#398231] hover:bg-[#398231] hover:text-white"
           >
-            Let’s create something timeless
+            Start your story
+            <ArrowUpRight
+              size={15}
+              strokeWidth={1.6}
+              className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+            />
           </Link>
         </div>
       </div>

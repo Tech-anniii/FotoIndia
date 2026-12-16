@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import AboutHeroCarousel from "@/components/AboutHeroCarousel";
 import { getAboutPageMedia } from "@/lib/supabase/about-page-media";
 import { getAboutTeamMembers } from "@/lib/supabase/about-team";
+import type { AboutTeamMember } from "@/lib/supabase/about-team";
 import GetToKnowUs from "@/components/about/GetToKnowUs";
 
 const principles = [
@@ -31,6 +32,38 @@ const principles = [
       "We create photographs and films that let you relive the feeling of your special day for years to come.",
   },
 ];
+
+const EMPTY_ABOUT_MEDIA: Awaited<ReturnType<typeof getAboutPageMedia>> = {
+  intro: { imageUrl: "", altText: "" },
+  hero_1: { imageUrl: "", altText: "" },
+  hero_2: { imageUrl: "", altText: "" },
+  hero_3: { imageUrl: "", altText: "" },
+  hero_4: { imageUrl: "", altText: "" },
+  hero_5: { imageUrl: "", altText: "" },
+  team_image: { imageUrl: "", altText: "" },
+};
+
+const EMPTY_TEAM_MEMBERS: AboutTeamMember[] = [
+  "member_1",
+  "member_2",
+  "member_3",
+].map((memberKey) => ({
+  memberKey: memberKey as AboutTeamMember["memberKey"],
+  name: "",
+  imageUrl: "",
+  altText: "",
+  introduction: "",
+  portfolioUrl: "",
+}));
+
+function hasProfileContent(member: AboutTeamMember) {
+  return Boolean(
+    member.name.trim() ||
+      member.imageUrl.trim() ||
+      member.introduction.trim() ||
+      member.portfolioUrl.trim(),
+  );
+}
 
 export const metadata: Metadata = {
   title: "About FotoIndia | Wedding Photographers & Filmmakers in Bengaluru",
@@ -58,14 +91,42 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function AboutPage() {
-  const supabase = await createClient();
+export const dynamic = "force-dynamic";
 
-  const [gallery, aboutMedia, teamMembers] = await Promise.all([
-    getGallery(supabase),
-    getAboutPageMedia(supabase),
-    getAboutTeamMembers(supabase),
-  ]);
+export default async function AboutPage() {
+  let gallery: Awaited<ReturnType<typeof getGallery>> = [];
+  let aboutMedia: Awaited<ReturnType<typeof getAboutPageMedia>> =
+    EMPTY_ABOUT_MEDIA;
+  let teamMembers: AboutTeamMember[] = EMPTY_TEAM_MEMBERS;
+
+  try {
+    const supabase = await createClient();
+    const [galleryResult, mediaResult, teamResult] = await Promise.allSettled([
+      getGallery(supabase),
+      getAboutPageMedia(supabase),
+      getAboutTeamMembers(supabase),
+    ]);
+
+    if (galleryResult.status === "fulfilled") {
+      gallery = galleryResult.value;
+    } else {
+      console.error("Unable to load About page gallery content.", galleryResult.reason);
+    }
+
+    if (mediaResult.status === "fulfilled") {
+      aboutMedia = mediaResult.value;
+    } else {
+      console.error("Unable to load About page media.", mediaResult.reason);
+    }
+
+    if (teamResult.status === "fulfilled") {
+      teamMembers = teamResult.value;
+    } else {
+      console.error("Unable to load About page team members.", teamResult.reason);
+    }
+  } catch (error) {
+    console.error("Unable to initialize About page content.", error);
+  }
 
   const aboutImages = gallery
     .filter((item) => item.image)
@@ -112,6 +173,19 @@ export default async function AboutPage() {
           alt: item.alt || "FotoIndia photography",
         }));
 
+  const mainOwner = teamMembers.find(
+    (member) => member.memberKey === "member_1",
+  );
+
+  const coOwners = (["member_2", "member_3"] as const)
+    .map((memberKey) =>
+      teamMembers.find((member) => member.memberKey === memberKey),
+    )
+    .filter(
+      (member): member is AboutTeamMember =>
+        member !== undefined && hasProfileContent(member),
+    );
+
   const aboutSchema = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
@@ -140,7 +214,7 @@ export default async function AboutPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="bg-[#f5eee8] text-[#392b24]"
+      className="bg-[#f5eee8] text-[#1d1a17]"
     >
       <JsonLd data={aboutSchema} />
 
@@ -148,82 +222,182 @@ export default async function AboutPage() {
       <AboutHeroCarousel images={heroSlides} />
 
       {/* 2. ABOUT FOTOINDIA */}
-      <section className="bg-[#f1e9e1] px-5 py-20 sm:px-8 sm:py-24">
-        <div className="mx-auto max-w-5xl">
-          {/* Editorial heading */}
-          <div className="mb-12 text-center">
-            <p className="mb-3 text-[10px] uppercase tracking-[0.3em] text-[#9b795c]">
-              Unscripted Moments
-            </p>
+      <section className="relative overflow-hidden bg-[#e9e0d5] px-5 py-24 text-[#1d1a17] sm:px-8 md:py-32">
+        <div className="pointer-events-none absolute -right-40 top-20 h-[420px] w-[420px] rounded-full bg-[var(--accent)]/10 blur-3xl" />
 
-            <h2 className="font-serif text-4xl leading-tight text-[#392b24] sm:text-5xl">
-              Your Wedding,
-              <br />
-              <span className="italic">Our Passion</span>
-            </h2>
+        <div className="relative mx-auto max-w-7xl">
+          {/* Section heading */}
+          <div className="mb-16 grid gap-6 md:mb-20 md:grid-cols-2 md:items-end">
+            <div>
+              <p className="mb-5 text-[10px] font-medium uppercase tracking-[0.35em] text-[var(--muted)]">
+                The people behind FotoIndia
+              </p>
+
+              <h2 className="max-w-2xl font-serif text-5xl leading-[1.08] sm:text-6xl md:text-7xl">
+                A team driven
+                <br />
+                by <span className="italic text-[var(--accent)]">stories.</span>
+              </h2>
+            </div>
+
+            <p className="max-w-md text-sm leading-8 text-[var(--muted)] md:justify-self-end md:text-base">
+              Behind every photograph is a team that cares about the people,
+              emotions and little details that make every celebration unique.
+              Get to know the people who bring your stories to life.
+            </p>
           </div>
 
-          {/* Three team members */}
-          <div className="mx-auto grid max-w-4xl grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-7">
-            {teamMembers.map((member, index) => (
-              <article key={member.memberKey} className="text-center">
-                <div className="relative mx-auto mb-5 aspect-[4/5] w-full max-w-[220px] overflow-hidden bg-[#e4d9ce]">
-                  {member.imageUrl ? (
+          {/* Main owner */}
+          {mainOwner && hasProfileContent(mainOwner) && (
+            <article className="grid items-center gap-10 md:grid-cols-12 md:gap-16">
+              <div className="md:col-span-6">
+                <div className="group relative mx-auto aspect-[4/5] max-h-[600px] overflow-hidden bg-[#f5eee8] md:mx-0">
+                  {mainOwner.imageUrl ? (
                     <Image
-                      src={member.imageUrl}
+                      src={mainOwner.imageUrl}
                       alt={
-                        member.altText || member.name || "FotoIndia team member"
+                        mainOwner.altText ||
+                        mainOwner.name ||
+                        "FotoIndia team portrait"
                       }
                       fill
-                      sizes="(max-width: 640px) 80vw, 220px"
-                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.04]"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center px-4 text-xs text-[#79695d]">
-                      Upload team member photo from Admin
+                    <div className="flex h-full items-center justify-center px-6 text-center text-sm text-[var(--muted)]">
+                      Portrait coming soon
                     </div>
                   )}
                 </div>
+              </div>
 
+              <div className="md:col-span-6 md:pl-5">
+                <p className="mb-5 text-[10px] uppercase tracking-[0.3em] text-[var(--muted)]">
+                  The vision behind the lens
+                </p>
 
-                <h3 className="font-serif text-xl text-[#392b24]">
-                  {member.name || "Creative Team"}
+                <h3 className="break-words font-serif text-4xl leading-tight sm:text-5xl md:text-6xl">
+                  {mainOwner.name || "FotoIndia"}
                 </h3>
 
-                {member.introduction && (
-                  <p className="mx-auto mt-3 max-w-[280px] text-xs leading-6 text-[#79695d]">
-                    {member.introduction}
+                <div className="my-7 h-px w-16 bg-[var(--accent)]" />
+
+                {mainOwner.introduction && (
+                  <p className="max-w-lg whitespace-pre-line text-sm leading-8 text-[var(--muted)] sm:text-base">
+                    {mainOwner.introduction}
                   </p>
                 )}
 
-                {member.portfolioUrl && (
+                {mainOwner.portfolioUrl && (
                   <Link
-                    href={member.portfolioUrl}
+                    href={mainOwner.portfolioUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 inline-flex items-center gap-2 border-b border-[#9b795c] pb-1 text-[9px] uppercase tracking-[0.16em] text-[#594437] transition hover:text-[#9b795c]"
+                    className="group mt-8 inline-flex min-h-12 items-center gap-4 border-b border-[var(--accent)] pb-2 text-[10px] uppercase tracking-[0.2em] text-[#1d1a17] transition-colors hover:text-[var(--accent)]"
                   >
                     View Portfolio
-                    <ArrowRight size={12} />
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-2" />
                   </Link>
                 )}
-              </article>
-            ))}
-          </div>
+              </div>
+            </article>
+          )}
 
-          {/* Separate landscape team photograph */}
+          {/* Co-owners */}
+          {coOwners.length > 0 && (
+            <div className="mt-24 border-t border-[#1d1a17]/15 pt-12 md:mt-22 md:pt-16">
+              <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div>
+                  <p className="mb-3 text-[10px] uppercase tracking-[0.3em] text-[var(--muted)]">
+                    The creative partnership
+                  </p>
+                </div>
+
+                <p className="max-w-sm text-sm leading-7 text-[var(--muted)]">
+                  Different perspectives, one shared passion for creating
+                  photographs and films that last a lifetime.
+                </p>
+              </div>
+
+              <div className="grid gap-10 lg:grid-cols-2 lg:gap-8">
+                {coOwners.map((member) => (
+                  <article
+                    key={member.memberKey}
+                    className="group grid grid-cols-1 items-center gap-6 sm:grid-cols-[0.8fr_1fr] sm:gap-7"
+                  >
+                    <div className="relative aspect-[4/5] overflow-hidden bg-[#f5eee8]">
+                      {member.imageUrl ? (
+                        <Image
+                          src={member.imageUrl}
+                          alt={
+                            member.altText ||
+                            member.name ||
+                            "FotoIndia team portrait"
+                          }
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 35vw, 22vw"
+                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center px-4 text-center text-xs text-[var(--muted)]">
+                          Portrait coming soon
+                        </div>
+                      )}
+                    </div>
+
+                    <div>
+                      <h4 className="break-words font-serif text-2xl leading-tight sm:text-3xl">
+                        {member.name || "Creative Partner"}
+                      </h4>
+
+                      {member.introduction && (
+                        <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[var(--muted)]">
+                          {member.introduction}
+                        </p>
+                      )}
+
+                      {member.portfolioUrl && (
+                        <Link
+                          href={member.portfolioUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group/link mt-5 inline-flex items-center gap-3 text-[9px] uppercase tracking-[0.18em] text-[#1d1a17] transition-colors hover:text-[var(--accent)]"
+                        >
+                          View Portfolio
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-1" />
+                        </Link>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Full team photograph */}
           {aboutMedia.team_image.imageUrl && (
-            <div className="mx-auto mt-16 max-w-4xl sm:mt-20">
-              <div className="relative aspect-[16/7] w-full overflow-hidden bg-[#e4d9ce]">
+            <div className="mt-24 md:mt-32">
+              <div className="mb-6 flex items-center justify-between gap-4">
+                <p className="text-[10px] uppercase tracking-[0.25em] text-[var(--muted)]">
+                  One team. Countless stories.
+                </p>
+                <span className="h-px flex-1 bg-[#1d1a17]/15" />
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
+                  FotoIndia
+                </span>
+              </div>
+
+              <div className="group relative aspect-[4/3] min-h-[220px] overflow-hidden bg-[#f5eee8] sm:aspect-[16/7] sm:min-h-[320px]">
                 <Image
                   src={aboutMedia.team_image.imageUrl}
                   alt={
                     aboutMedia.team_image.altText ||
-                    "FotoIndia photography team together"
+                    "FotoIndia photography team"
                   }
                   fill
-                  sizes="(max-width: 768px) 100vw, 896px"
-                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, 1200px"
+                  className="object-cover transition-transform duration-1000 group-hover:scale-[1.02]"
                 />
               </div>
             </div>
@@ -232,16 +406,16 @@ export default async function AboutPage() {
       </section>
 
       {/* 3. CORE BELIEFS & Q&A (CLIENT COMPONENT) */}
-      <section className="relative overflow-hidden bg-[#f1e9e1] px-5 py-24 sm:px-8 md:py-32">
+      <section className="relative overflow-hidden bg-[#f5eee8] px-5 py-24 text-[#1d1a17] sm:px-8 md:py-32">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-40 -top-40 h-[450px] w-[450px] rounded-full bg-[#9b795c]/15 blur-3xl"
+          className="pointer-events-none absolute -right-40 -top-40 h-[450px] w-[450px] rounded-full bg-[var(--accent)]/[0.06] blur-3xl"
         />
 
         <div className="relative mx-auto max-w-7xl">
           <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.35em] text-[#9d7755]">
+              <p className="text-[10px] uppercase tracking-[0.35em] text-[var(--accent)]">
                 What makes us different
               </p>
 
@@ -250,30 +424,30 @@ export default async function AboutPage() {
                 <br />
                 Our purpose.
                 <br />
-                <span className="italic text-[#ad7543]">Your memories.</span>
+                <span className="italic text-[var(--accent)]">Your memories.</span>
               </h2>
 
-              <p className="mt-8 max-w-md text-sm leading-8 text-[#804614]">
+              <p className="mt-8 max-w-md text-sm leading-8 text-[var(--muted)]">
                 Great photography is not only about what the camera sees. It is
                 about understanding the people, emotions and stories behind
                 every frame.
               </p>
             </div>
 
-            <div className="border-t border-[#c2a58b]/30">
+            <div className="border-t border-[#1d1a17]/15">
               {principles.map((item) => (
                 <article
                   key={item.number}
-                  className="grid gap-4 border-b border-[#c2a58b]/30 py-8 sm:grid-cols-[70px_1fr]"
+                  className="grid gap-4 border-b border-[#1d1a17]/15 py-8 sm:grid-cols-[70px_1fr]"
                 >
                   <div>
-                    <p className="text-xs tracking-[0.2em] text-[#c2a58b]">
+                    <p className="text-xs tracking-[0.2em] text-[var(--accent)]">
                       {item.number}
                     </p>
 
-                    <h3 className="serif text-3xl sm:text-4xl">{item.title}</h3>
+                    <h3 className="serif text-3xl text-[#1d1a17] sm:text-4xl">{item.title}</h3>
 
-                    <p className="mt-4 max-w-lg text-sm leading-8 text-[#c76a19]">
+                    <p className="mt-4 max-w-lg text-sm leading-8 text-[var(--muted)]">
                       {item.description}
                     </p>
                   </div>
@@ -285,11 +459,11 @@ export default async function AboutPage() {
       </section>
 
       {/* 4. IMAGE-LED STORYTELLING */}
-      <section className="overflow-hidden bg-[#f1e9e1] px-5 py-24 sm:px-8 md:py-32">
+      <section className="overflow-hidden bg-[#e9e0d5] px-5 py-24 text-[#1d1a17] sm:px-8 md:py-32">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-8 md:grid-cols-[1fr_0.7fr] md:items-end">
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-[0.3em]">
+              <p className="text-[10px] font-medium uppercase tracking-[0.3em] text-[var(--accent)]">
                 The art of storytelling
               </p>
 
@@ -297,11 +471,11 @@ export default async function AboutPage() {
                 Moments that
                 <br />
                 become
-                <span className="italic"> memories.</span>
+                <span className="italic text-[var(--accent)]"> memories.</span>
               </h2>
             </div>
 
-            <p className="max-w-md text-sm leading-8 md:justify-self-end">
+            <p className="max-w-md text-sm leading-8 text-[var(--muted)] md:justify-self-end">
               The quiet glances, the joyful celebrations, the little details and
               the emotions in between. These are the moments that make every
               story unique.
@@ -310,33 +484,33 @@ export default async function AboutPage() {
 
           <div className="mt-16 grid gap-6 md:grid-cols-12 md:items-start">
             <div className="md:col-span-7">
-              <div className="group relative aspect-[5/4] overflow-hidden bg-[#e3d6c9]">
+              <div className="group relative aspect-[5/4] overflow-hidden bg-[#f5eee8]">
                 <Image
                   src={weddingImage}
                   alt={weddingAlt}
                   fill
                   sizes="(max-width: 768px) 100vw, 58vw"
-                  className="object-cover transition-transform duration-1000 group-hover:scale-105"
+                  className="object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
                 />
               </div>
 
-              <p className="mt-4 text-[9px] uppercase tracking-[0.25em]">
+              <p className="mt-4 text-[9px] uppercase tracking-[0.25em] text-[var(--muted)]">
                 Love · Celebration · Emotion
               </p>
             </div>
 
             <div className="md:col-span-5 md:mt-28">
-              <div className="group relative aspect-[4/5] overflow-hidden bg-[#e3d6c9]">
+              <div className="group relative aspect-[4/5] overflow-hidden bg-[#f5eee8]">
                 <Image
                   src={passionImage}
                   alt={passionAlt}
                   fill
                   sizes="(max-width: 768px) 100vw, 42vw"
-                  className="object-cover transition-transform duration-1000 group-hover:scale-105"
+                  className="object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
                 />
               </div>
 
-              <p className="mt-4 text-[9px] uppercase tracking-[0.25em]">
+              <p className="mt-4 text-[9px] uppercase tracking-[0.25em] text-[var(--muted)]">
                 Every frame, a feeling
               </p>
             </div>
@@ -345,19 +519,19 @@ export default async function AboutPage() {
       </section>
 
       {/* 5. THE STORYTELLING PROCESS */}
-      <section className="relative overflow-hidden bg-[#fffdf9] px-5 py-24 md:px-10 md:py-32">
+      <section className="relative overflow-hidden bg-[#f5eee8] px-5 py-24 text-[#1d1a17] md:px-10 md:py-32">
         <div className="mx-auto max-w-7xl">
           <div className="mb-16 max-w-2xl">
-            <p className="mb-4 text-xs uppercase tracking-[0.3em] text-[#987b65]">
+            <p className="mb-4 text-xs uppercase tracking-[0.3em] text-[var(--accent)]">
               Behind every frame
             </p>
 
-            <h2 className="font-serif text-4xl leading-tight text-[#30231d] md:text-6xl">
+            <h2 className="font-serif text-4xl leading-tight text-[#1d1a17] md:text-6xl">
               Every celebration has a story.
-              <span className="italic text-[#987b65]"> We capture it.</span>
+              <span className="italic text-[var(--accent)]"> We capture it.</span>
             </h2>
 
-            <p className="mt-6 max-w-xl text-sm leading-7 text-[#76665b] md:text-base">
+            <p className="mt-6 max-w-xl text-sm leading-7 text-[var(--muted)] md:text-base">
               From the first conversation to the final photographs, we focus on
               the moments, emotions and details that make your celebration
               yours.
@@ -387,23 +561,23 @@ export default async function AboutPage() {
                 image: albumImage,
                 alt: "FotoIndia couple photography album",
               },
-            ].map((item, index) => (
-              <article key={`story-${index}`} className="group">
-                <div className="relative mb-7 aspect-[4/5] overflow-hidden bg-[#eee8df]">
+            ].map((item) => (
+              <article key={item.title} className="group">
+                <div className="relative mb-7 aspect-[4/5] overflow-hidden bg-[#e9e0d5]">
                   <Image
                     src={item.image}
                     alt={item.alt}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   />
                 </div>
 
-                <h3 className="font-serif text-2xl text-[#30231d]">
+                <h3 className="font-serif text-2xl text-[#1d1a17]">
                   {item.title}
                 </h3>
 
-                <p className="mt-3 text-sm leading-7 text-[#76665b]">
+                <p className="mt-3 text-sm leading-7 text-[var(--muted)]">
                   {item.description}
                 </p>
               </article>
@@ -416,24 +590,24 @@ export default async function AboutPage() {
       <GetToKnowUs />
 
       {/* 7. EDITORIAL PORTFOLIO SHOWCASE */}
-      <section className="overflow-hidden bg-[#f1e9e1] px-5 py-24 sm:px-8 md:py-32">
+      <section className="overflow-hidden bg-[#e9e0d5] px-5 py-24 text-[#1d1a17] sm:px-8 md:py-32">
         <div className="mx-auto max-w-7xl">
           <div className="mb-16 flex flex-col justify-between gap-8 md:mb-20 md:flex-row md:items-end">
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-[0.35em] text-[#987b65]">
+              <p className="text-[10px] font-medium uppercase tracking-[0.35em] text-[var(--accent)]">
                 A glimpse of our world
               </p>
 
-              <h2 className="serif mt-6 max-w-3xl text-5xl leading-[1.08] text-[#30231d] sm:text-6xl md:text-7xl">
+              <h2 className="serif mt-6 max-w-3xl text-5xl leading-[1.08] sm:text-6xl md:text-7xl">
                 Stories worth
                 <br />
-                <span className="italic text-[#987b65]">remembering.</span>
+                <span className="italic text-[var(--accent)]">remembering.</span>
               </h2>
             </div>
 
             <Link
               href="/portfolio"
-              className="group inline-flex min-h-12 w-fit items-center gap-4 border-b border-[#987b65] pb-2 text-xs uppercase tracking-[0.16em] text-[#795c45] transition-colors hover:text-[#30231d]"
+              className="group inline-flex min-h-12 w-fit items-center gap-4 border-b border-[var(--accent)]/60 pb-2 text-xs uppercase tracking-[0.16em] text-[var(--accent)] transition-colors hover:border-[#398231] hover:text-[#398231]"
             >
               Explore our portfolio
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-2" />
@@ -442,8 +616,8 @@ export default async function AboutPage() {
 
           <div className="grid items-start gap-12 md:grid-cols-12 md:gap-6">
             {/* Wedding Stories */}
-            <Link href="/portfolio" className="group block md:col-span-7">
-              <div className="relative aspect-[5/4] overflow-hidden bg-[#d9cbbd]">
+            <Link href="/portfolio" aria-label="Explore Wedding Stories in the portfolio" className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] md:col-span-7">
+              <div className="relative aspect-[5/4] overflow-hidden bg-[#f5eee8]">
                 <Image
                   src={weddingImage}
                   alt={weddingAlt}
@@ -452,7 +626,7 @@ export default async function AboutPage() {
                   className="object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#1d1a17]/65 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
 
                 <span className="absolute left-6 top-6 text-[10px] uppercase tracking-[0.25em] text-white/90">
                   01 / Celebrations
@@ -465,15 +639,15 @@ export default async function AboutPage() {
                   </p>
                 </div>
 
-                <span className="absolute bottom-8 right-8 hidden h-11 w-11 items-center justify-center rounded-full border border-white/60 text-white transition-all duration-300 group-hover:rotate-[-45deg] group-hover:bg-white group-hover:text-[#30231d] md:flex">
+                <span aria-hidden="true" className="absolute bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/60 text-white transition-all duration-300 group-hover:rotate-[-45deg] group-hover:bg-white group-hover:text-[#1d1a17] sm:bottom-8 sm:right-8">
                   <ArrowRight size={18} />
                 </span>
               </div>
             </Link>
 
             {/* Couple Albums */}
-            <Link href="/albums" className="group block md:col-span-5 md:mt-28">
-              <div className="relative aspect-[4/5] overflow-hidden bg-[#d9cbbd]">
+            <Link href="/albums" aria-label="Explore Couple Albums" className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] md:col-span-5 md:mt-28">
+              <div className="relative aspect-[4/5] overflow-hidden bg-[#f5eee8]">
                 <Image
                   src={albumImage}
                   alt={albumAlt}
@@ -482,7 +656,7 @@ export default async function AboutPage() {
                   className="object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#1d1a17]/65 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
 
                 <span className="absolute left-6 top-6 text-[10px] uppercase tracking-[0.25em] text-white/90">
                   02 / Togetherness
@@ -495,7 +669,7 @@ export default async function AboutPage() {
                   </p>
                 </div>
 
-                <span className="absolute bottom-8 right-8 hidden h-11 w-11 items-center justify-center rounded-full border border-white/60 text-white transition-all duration-300 group-hover:rotate-[-45deg] group-hover:bg-white group-hover:text-[#30231d] md:flex">
+                <span aria-hidden="true" className="absolute bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/60 text-white transition-all duration-300 group-hover:rotate-[-45deg] group-hover:bg-white group-hover:text-[#1d1a17] sm:bottom-8 sm:right-8">
                   <ArrowRight size={18} />
                 </span>
               </div>
@@ -504,9 +678,10 @@ export default async function AboutPage() {
             {/* Films */}
             <Link
               href="/films"
-              className="group block md:col-span-7 md:col-start-4"
+              aria-label="Explore Films and Cinema"
+              className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] md:col-span-7 md:col-start-4"
             >
-              <div className="relative aspect-[16/9] overflow-hidden bg-[#d9cbbd]">
+              <div className="relative aspect-[16/9] overflow-hidden bg-[#f5eee8]">
                 <Image
                   src={filmImage}
                   alt={filmAlt}
@@ -515,7 +690,7 @@ export default async function AboutPage() {
                   className="object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-90" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#1d1a17]/70 via-transparent to-transparent opacity-90" />
 
                 <span className="absolute left-6 top-6 text-[10px] uppercase tracking-[0.25em] text-white/90">
                   03 / Moving Memories
@@ -531,7 +706,7 @@ export default async function AboutPage() {
                     </p>
                   </div>
 
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/60 transition-all duration-300 group-hover:rotate-[-45deg] group-hover:bg-white group-hover:text-[#30231d]">
+                  <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/60 transition-all duration-300 group-hover:rotate-[-45deg] group-hover:bg-white group-hover:text-[#1d1a17]">
                     <ArrowRight size={18} />
                   </span>
                 </div>

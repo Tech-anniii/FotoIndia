@@ -19,6 +19,8 @@ export default function AboutHeroCarousel({
   images,
 }: AboutHeroCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocusWithin, setIsFocusWithin] = useState(false);
 
   const slides = images.length > 0 ? images : [
     {
@@ -38,20 +40,34 @@ export default function AboutHeroCarousel({
   }, [slides.length]);
 
   useEffect(() => {
-    if (slides.length <= 1) return;
+    if (slides.length <= 1 || isHovered || isFocusWithin) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const interval = window.setInterval(nextSlide, 5000);
 
     return () => window.clearInterval(interval);
-  }, [nextSlide, slides.length]);
+  }, [isFocusWithin, isHovered, nextSlide, slides.length]);
 
   return (
-    <section className="relative isolate flex min-h-[350px] items-center overflow-hidden bg-[#392b24] sm:min-h-[450px] lg:min-h-[550px]">
+    <section
+      role="region"
+      aria-label="FotoIndia featured photography"
+      aria-roledescription="carousel"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocusCapture={() => setIsFocusWithin(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setIsFocusWithin(false);
+        }
+      }}
+      className="relative isolate flex min-h-[350px] items-center overflow-hidden bg-[#392b24] sm:min-h-[450px] lg:min-h-[550px]"
+    >
       {/* Background carousel */}
       {slides.map((slide, index) => (
         <div
           key={`${slide.src}-${index}`}
-          className={`absolute inset-0 transition-opacity duration-1000 ${
+          className={`absolute inset-0 transition-opacity duration-1000 motion-reduce:transition-none ${
             index === activeIndex ? "opacity-100" : "opacity-0"
           }`}
           aria-hidden={index !== activeIndex}
@@ -73,7 +89,7 @@ export default function AboutHeroCarousel({
       <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
 
       {/* Hero content */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-20 text-[#fffaf5] sm:px-10 lg:px-16">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-20 pb-28 text-[#fffaf5] sm:px-10 sm:pb-20 lg:px-16">
         <p className="mb-6 text-[10px] font-medium uppercase tracking-[0.4em] text-[#e4c8ad] sm:text-xs">
           FotoIndia · Photography &amp; Films
         </p>
@@ -102,17 +118,17 @@ export default function AboutHeroCarousel({
 
       {/* Carousel controls */}
       {slides.length > 1 && (
-        <div className="absolute bottom-6 right-6 z-20 flex items-center gap-3 sm:bottom-8 sm:right-10 lg:right-16">
+        <div className="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-1 sm:bottom-8 sm:left-auto sm:right-10 sm:justify-end sm:gap-3 lg:right-16">
           <button
             type="button"
             onClick={previousSlide}
             aria-label="Previous image"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/60 text-white transition hover:bg-white hover:text-[#392b24]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/60 text-white transition hover:bg-white hover:text-[#392b24] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
           >
-            <ChevronLeft size={19} />
+            <ChevronLeft size={19} aria-hidden="true" />
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-0 sm:gap-2">
             {slides.map((slide, index) => (
               <button
                 key={`${slide.src}-indicator`}
@@ -120,12 +136,14 @@ export default function AboutHeroCarousel({
                 onClick={() => setActiveIndex(index)}
                 aria-label={`Go to slide ${index + 1}`}
                 aria-current={index === activeIndex ? "true" : undefined}
-                className={`h-1 transition-all duration-300 ${
+                className="group flex h-11 w-11 shrink-0 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white"
+              >
+                <span className={`h-1 transition-all duration-300 motion-reduce:transition-none ${
                   index === activeIndex
                     ? "w-8 bg-white"
-                    : "w-3 bg-white/50 hover:bg-white"
-                }`}
-              />
+                    : "w-3 bg-white/50 group-hover:bg-white"
+                }`} />
+              </button>
             ))}
           </div>
 
@@ -133,9 +151,9 @@ export default function AboutHeroCarousel({
             type="button"
             onClick={nextSlide}
             aria-label="Next image"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/60 text-white transition hover:bg-white hover:text-[#392b24]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/60 text-white transition hover:bg-white hover:text-[#392b24] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
           >
-            <ChevronRight size={19} />
+            <ChevronRight size={19} aria-hidden="true" />
           </button>
         </div>
       )}

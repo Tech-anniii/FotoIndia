@@ -10,7 +10,8 @@ import { Header } from "@/components/Header";
 import HomeGalleryFeature from "@/components/HomeGalleryFeature";
 import ServicesSection from "@/components/ServiceSection";
 import HeroSection from "@/components/HeroSection";
-
+import AboutSection from "@/components/about/AboutSection";
+import ContactSection from "@/components/ContactSection";
 
 import {
   ArrowRight,
@@ -142,52 +143,7 @@ export default function HomePage() {
       <Testimonials />
 
       {/* ABOUT */}
-      <section
-        id="about"
-        className="scroll-mt-24 bg-[#f7f4ef] px-5 py-20 md:py-32"
-      >
-        <div className="container grid gap-10 md:grid-cols-2 md:items-center">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.25em] text-[var(--accent)]">
-              About FotoIndia
-            </p>
-
-            <h2 className="serif mt-5 max-w-xl text-4xl leading-tight md:text-6xl">
-              More than photography.
-              <br />
-              <span className="italic">We tell your story.</span>
-            </h2>
-          </div>
-
-          <div className="max-w-xl">
-            <p className="text-base leading-8 text-[var(--muted)]">
-              Every event has its own energy, emotions and unforgettable
-              moments. Our job is to preserve those moments through thoughtful
-              photography, cinematic videography and professional event
-              experiences.
-            </p>
-
-            <p className="mt-6 text-base leading-8 text-[var(--muted)]">
-              Based in Vijayanagar, Bengaluru, FotoIndia photographs weddings,
-              pre-wedding sessions, maternity and baby-shower celebrations,
-              birthdays and events, with videography available for selected
-              occasions.
-            </p>
-
-            <Link
-              href="/#services"
-              className="mt-8 inline-flex min-h-11 items-center gap-3 border-b border-[var(--accent)] pb-1 text-sm font-medium text-[var(--accent)] transition hover:gap-5"
-            >
-              Discover what we offer{" "}
-              <ArrowRight
-                aria-hidden="true"
-                className="h-4 w-4"
-                strokeWidth={1.75}
-              />
-            </Link>
-          </div>
-        </div>
-      </section>
+      <AboutSection />
 
       {/* FAQ */}
       <section
@@ -270,85 +226,7 @@ export default function HomePage() {
       </section>
 
       {/* CONTACT */}
-      <section
-        id="contact"
-        className="scroll-mt-24 bg-[#e9e0d5] px-5 py-24 md:py-32"
-      >
-        <div className="mx-auto max-w-4xl text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.25em] text-[var(--accent)]">
-            Your story starts here
-          </p>
-
-          <h2 className="serif mt-5 text-4xl leading-tight md:text-7xl">
-            Have a moment worth capturing?
-          </h2>
-
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-[var(--muted)]">
-            Tell us about your celebration, photography needs or upcoming event.
-            We would love to hear what you are planning.
-          </p>
-
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Link
-              href="/booking"
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#1d1a17] px-8 text-sm font-medium text-white transition hover:bg-[#40362d]"
-            >
-              <CalendarDays
-                aria-hidden="true"
-                className="mr-2 h-4 w-4"
-                strokeWidth={1.75}
-              />
-              Book a Session
-            </Link>
-            <a
-              href={businessInfo.phone.telephoneUrl}
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#1d1a17] px-8 text-sm font-medium text-white transition hover:bg-[#40362d]"
-            >
-              <Phone
-                aria-hidden="true"
-                className="mr-2 h-4 w-4"
-                strokeWidth={1.75}
-              />
-              Call FotoIndia
-            </a>
-
-            <a
-              href={businessInfo.phone.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--control-border)] px-8 text-sm font-medium bg-[#398231] text-white transition hover:bg-[#398231]/40"
-            >
-              WhatsApp us
-            </a>
-          </div>
-
-          <div className="mt-10 text-sm leading-7 text-[var(--muted)]">
-            <p className="inline-flex items-start justify-center">
-              <MapPin
-                aria-hidden="true"
-                className="mr-2 mt-1 h-4 w-4 shrink-0"
-                strokeWidth={1.75}
-              />
-              {businessInfo.address.full}
-            </p>
-
-            <a
-              href={businessInfo.googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Find FotoIndia on Google Maps (opens in a new tab)"
-              className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4 transition hover:text-[#1d1a17]"
-            >
-              Find us on Google Maps{" "}
-              <ExternalLink
-                aria-hidden="true"
-                className="ml-2 h-4 w-4"
-                strokeWidth={1.75}
-              />
-            </a>
-          </div>
-        </div>
-      </section>
+      <ContactSection />
     </main>
   );
 }

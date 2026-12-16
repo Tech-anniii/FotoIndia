@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { businessInfo } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -173,9 +174,8 @@ export default function TermsAndConditionsPage() {
     <main id="main-content" tabIndex={-1}>
       <section className="terms-hero">
         <div className="mx-auto max-w-7xl">
-          <Link href="/" className="terms-back">
-            <span aria-hidden="true">←</span>
-            Back to home
+          <Link href="/" className="terms-back min-h-11 min-w-11 justify-center" aria-label="Back to home" title="Back to home">
+            <ArrowLeft size={18} aria-hidden="true" />
           </Link>
 
           <div className="terms-hero-content">

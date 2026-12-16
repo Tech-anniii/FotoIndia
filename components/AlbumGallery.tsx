@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { isOptimizablePublicImage } from "@/lib/public-service-image";
 type GalleryImage = {
   id: string;
@@ -79,14 +80,14 @@ export default function AlbumGallery({
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="columns-1 gap-3 sm:columns-2 sm:gap-5 lg:columns-3">
         {images.map((photo, index) => (
           <button
             key={photo.id}
             type="button"
             onClick={() => setActiveIndex(index)}
             aria-label={`View photo ${index + 1} from ${coupleNames}'s album`}
-            className="group relative aspect-[4/5] overflow-hidden bg-[#eee8e2] text-left"
+            className="group relative mb-3 block w-full break-inside-avoid overflow-hidden bg-[#eee8e2] text-left sm:mb-5"
           >
             <Image
               src={photo.imageUrl}
@@ -94,11 +95,12 @@ export default function AlbumGallery({
                 photo.alt || `${coupleNames} wedding photograph ${index + 1}`
               }
               fill
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               unoptimized={!isOptimizablePublicImage(photo.imageUrl)}
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              className="!static !block !h-auto !w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.02]"
             />
-            <span className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/10" />
+
+            <span className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/10" />
           </button>
         ))}
       </div>
@@ -115,9 +117,9 @@ export default function AlbumGallery({
             type="button"
             onClick={closeViewer}
             aria-label="Close photo viewer"
-            className="absolute right-5 top-5 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-2xl text-white transition hover:bg-white/15"
+            className="absolute right-5 top-5 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white transition hover:bg-white/15"
           >
-            ×
+            <X size={19} aria-hidden="true" />
           </button>
 
           <button
@@ -127,9 +129,9 @@ export default function AlbumGallery({
               showPrevious();
             }}
             aria-label="Previous photo"
-            className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 text-2xl text-white transition hover:bg-white/15 sm:left-6"
+            className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 text-white transition hover:bg-white/15 sm:left-6"
           >
-            ‹
+            <ChevronLeft size={19} aria-hidden="true" />
           </button>
 
           <div
@@ -144,7 +146,9 @@ export default function AlbumGallery({
               }
               fill
               sizes="100vw"
-              unoptimized={!isOptimizablePublicImage(images[activeIndex].imageUrl)}
+              unoptimized={
+                !isOptimizablePublicImage(images[activeIndex].imageUrl)
+              }
               priority
               className="object-contain"
             />
@@ -157,9 +161,9 @@ export default function AlbumGallery({
               showNext();
             }}
             aria-label="Next photo"
-            className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 text-2xl text-white transition hover:bg-white/15 sm:right-6"
+            className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 text-white transition hover:bg-white/15 sm:right-6"
           >
-            ›
+            <ChevronRight size={19} aria-hidden="true" />
           </button>
 
           <p className="absolute bottom-5 left-1/2 -translate-x-1/2 text-sm tracking-widest text-white/75">

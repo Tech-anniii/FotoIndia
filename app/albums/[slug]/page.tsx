@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
@@ -98,10 +99,10 @@ export default async function CoupleAlbumPage({ params }: AlbumPageProps) {
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-12 pt-32 sm:px-8 sm:pb-16 lg:px-12">
           <Link
             href="/albums"
-            className="mb-8 inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-white/80 transition hover:text-white"
+            aria-label="Back to albums"
+            className="mb-8 inline-flex min-h-11 min-w-11 items-center gap-2 text-xs uppercase tracking-[0.2em] text-white/80 transition hover:text-white"
           >
-            <span aria-hidden="true">←</span>
-            Back to albums
+            <ArrowLeft size={18} aria-hidden="true" />
           </Link>
 
           <p className="mb-4 text-xs uppercase tracking-[0.3em] text-[#e8c9a8]">

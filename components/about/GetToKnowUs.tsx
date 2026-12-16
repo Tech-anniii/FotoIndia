@@ -67,7 +67,7 @@ export default function GetToKnowUs() {
   }
 
   return (
-    <section className="relative isolate overflow-hidden px-5 py-24 sm:px-8 sm:py-32">
+    <section className="relative isolate overflow-hidden bg-[#1d1a17] px-5 py-24 text-[#f5eee8] sm:px-8 sm:py-32">
       {/* Local background video */}
       <video
         ref={videoRef}
@@ -82,11 +82,11 @@ export default function GetToKnowUs() {
       </video>
 
       {/* Dark cinematic overlay */}
-      <div className="absolute inset-0 -z-10 bg-[#241912]/65" />
+      <div className="absolute inset-0 -z-10 bg-[#1d1a17]/70" />
 
       <div className="relative mx-auto max-w-5xl">
         <div className="mb-12 text-center">
-          <p className="mb-4 text-xs uppercase tracking-[0.3em] text-[#e7c9a9]">
+          <p className="mb-4 text-xs uppercase tracking-[0.3em] text-[#e9e0d5]">
             A Little More About Us
           </p>
 
@@ -94,33 +94,33 @@ export default function GetToKnowUs() {
             Get to Know Us
           </h2>
 
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-white/80">
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#f5eee8]/80">
             A few thoughts about the stories we capture, the moments we cherish
             and the way we see weddings.
           </p>
         </div>
 
         <div
-          className="mx-auto max-w-3xl px-7 py-10 sm:px-14 sm:py-14"
+          className="mx-auto max-w-3xl border border-white/20 bg-[#e9e0d5]/95 px-7 py-10 text-[#1d1a17] shadow-[0_24px_70px_rgba(0,0,0,0.16)] sm:px-14 sm:py-14"
           aria-live="polite"
         >
-          <h3 className="font-serif text-2xl leading-snug text-[#392b24] sm:text-4xl">
+          <h3 className="font-serif text-2xl leading-snug text-[#1d1a17] sm:text-4xl">
             {current.question}
           </h3>
 
-          <p className="mt-8 font-serif text-lg italic leading-9 text-[#8a705e] sm:text-xl sm:leading-10">
+          <p className="mt-8 whitespace-pre-line font-serif text-lg italic leading-9 text-[var(--muted)] sm:text-xl sm:leading-10">
             “{current.answer}”
           </p>
 
-          <div className="mt-12 flex flex-col items-start justify-between gap-6 border-t border-[#e7ddd3] pt-7 sm:flex-row sm:items-center">
+          <div className="mt-12 flex flex-col items-start justify-between gap-6 border-t border-[#1d1a17]/15 pt-7 sm:flex-row sm:items-center">
             <div className="flex gap-2">
               {questions.map((item, index) => (
                 <span
                   key={item.question}
                   className={`h-1.5 w-7 transition-all duration-300 ${
                     index === activeQuestion
-                      ? "bg-[#9b795c]"
-                      : "bg-[#e7ddd3]"
+                      ? "bg-[var(--accent)]"
+                      : "bg-[#1d1a17]/15"
                   }`}
                 />
               ))}
@@ -129,9 +129,10 @@ export default function GetToKnowUs() {
             <button
               type="button"
               onClick={showNextQuestion}
-              className="inline-flex items-center gap-3 bg-[#392b24] px-7 py-4 text-xs uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#6b5140]"
+              aria-label="Show next question"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center bg-[#1d1a17] px-5 py-3 text-[#f5eee8] transition-colors hover:bg-[var(--accent)]"
             >
-              <ArrowRight size={15} />
+              <ArrowRight size={18} aria-hidden="true" />
             </button>
           </div>
         </div>

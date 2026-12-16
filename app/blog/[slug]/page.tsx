@@ -175,10 +175,10 @@ export default async function BlogArticlePage({
         <div className="mx-auto max-w-5xl">
           <Link
             href="/blog"
-            className="inline-flex min-h-11 items-center gap-2 text-xs uppercase tracking-[0.17em] text-white/55 transition hover:text-white"
+            aria-label="Back to journal"
+            className="inline-flex min-h-11 min-w-11 items-center gap-2 text-xs uppercase tracking-[0.17em] text-white/55 transition hover:text-white"
           >
-            <ArrowLeft size={15} />
-            Back to journal
+            <ArrowLeft size={18} aria-hidden="true" />
           </Link>
 
           <div className="mt-14">

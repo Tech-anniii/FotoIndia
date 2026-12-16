@@ -124,8 +124,8 @@ export default function AboutPageMediaManager() {
           About Page Media
         </h2>
         <p className="mt-2 text-sm text-neutral-600">
-          Manage the introduction image and hero carousel images
-          independently. Upload and save each image separately.
+          Manage the introduction image, hero carousel images and team
+          photograph. Upload and save each image separately.
         </p>
       </div>
 
@@ -152,7 +152,9 @@ export default function AboutPageMediaManager() {
               <p className="mt-1 text-xs text-neutral-500">
                 {key === "intro"
                   ? "Displayed in the About page introduction section."
-                  : "Used as an individual slide in the About page hero carousel."}
+                  : key === "team_image"
+                    ? "Displayed below the team profiles on the About page."
+                    : "Used as an individual slide in the About page hero carousel."}
               </p>
             </div>
 

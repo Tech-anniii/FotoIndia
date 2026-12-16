@@ -1,7 +1,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import ServicesGrid from "@/components/ServicesGrid";
 import { businessInfo } from "@/lib/site";
@@ -57,9 +57,10 @@ export default function ServicesPage() {
         <div className="relative mx-auto max-w-7xl">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2 text-xs uppercase tracking-[0.18em] text-white/55 transition hover:text-white"
+            aria-label="Back to home"
+            className="inline-flex min-h-11 min-w-11 items-center gap-2 text-xs uppercase tracking-[0.18em] text-white/55 transition hover:text-white"
           >
-            ← Back to home
+            <ArrowLeft size={18} aria-hidden="true" />
           </Link>
 
           <div className="mt-16 max-w-4xl md:mt-20">

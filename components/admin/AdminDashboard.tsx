@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
   createGalleryItemAction,
@@ -722,9 +723,10 @@ export default function AdminDashboard() {
                       setStatusMessage("Preview closed.");
                     }}
                     disabled={deletingImages}
-                    className="min-h-11 rounded-full border border-[var(--control-border)] px-4 py-2 text-sm disabled:cursor-not-allowed"
+                    aria-label="Close image preview"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--control-border)] text-[#62452e] transition-colors hover:bg-[#f5f0ea] disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    Close Preview
+                    <X size={19} aria-hidden="true" />
                   </button>
                 </div>
 

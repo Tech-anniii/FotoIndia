@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { BookingInquiry, BookingStatus } from "@/lib/cms-types";
 import { updateBookingStatusAction } from "@/app/admin/actions";
 
@@ -54,16 +54,53 @@ function formatCreatedAt(value: string) {
   });
 }
 
+const BOOKINGS_PER_PAGE = 10;
+
 export default function Bookings({
   bookings,
   onBookingUpdated,
 }: BookingsProps) {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [dateFilter, setDateFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const categories = Array.from(
+    new Set(bookings.map((booking) => booking.serviceTitle).filter(Boolean)),
+  ).sort();
+
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+
+  const filteredBookings = bookings.filter((booking) => {
+    const matchesSearch =
+      !normalizedSearch ||
+      booking.fullName.toLowerCase().includes(normalizedSearch) ||
+      (booking.email ?? "").toLowerCase().includes(normalizedSearch) ||
+      booking.phone.toLowerCase().includes(normalizedSearch);
+
+    const matchesDate =
+      !dateFilter || booking.eventDate?.slice(0, 10) === dateFilter;
+
+    const matchesCategory =
+      categoryFilter === "all" || booking.serviceTitle === categoryFilter;
+
+    return matchesSearch && matchesDate && matchesCategory;
+  });
+
+  const totalPages = Math.ceil(filteredBookings.length / BOOKINGS_PER_PAGE);
+
+  const startIndex = (currentPage - 1) * BOOKINGS_PER_PAGE;
+
+  const paginatedBookings = filteredBookings.slice(
+    startIndex,
+    startIndex + BOOKINGS_PER_PAGE,
+  );
 
   async function handleStatusChange(
     booking: BookingInquiry,
-    status: BookingStatus
+    status: BookingStatus,
   ) {
     if (status === booking.status) return;
 
@@ -73,13 +110,13 @@ export default function Bookings({
     try {
       const updatedBooking = await updateBookingStatusAction(
         booking.id,
-        status
+        status,
       );
 
       onBookingUpdated(updatedBooking);
     } catch {
       setError(
-        `Could not update the status for ${booking.fullName}. Please try again.`
+        `Could not update the status for ${booking.fullName}. Please try again.`,
       );
     } finally {
       setUpdatingId(null);
@@ -116,6 +153,89 @@ export default function Bookings({
         </span>
       </div>
 
+      <div className="grid gap-3 rounded-2xl border border-[#e8e0d6] bg-white p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <label
+            htmlFor="booking-search"
+            className="mb-1.5 block text-xs font-medium text-[#756b60]"
+          >
+            Search bookings
+          </label>
+          <input
+            id="booking-search"
+            type="search"
+            value={searchTerm}
+            onChange={(event) => {
+              setSearchTerm(event.target.value);
+              setCurrentPage(1);
+            }}
+            placeholder="Search name, email or phone..."
+            className="min-h-11 w-full rounded-xl border border-[#ded5ca] bg-white px-3 text-sm text-[#302820] outline-none placeholder:text-[#a69a8d] focus:border-[#7a4e2a]"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="booking-date-filter"
+            className="mb-1.5 block text-xs font-medium text-[#756b60]"
+          >
+            Event date
+          </label>
+          <input
+            id="booking-date-filter"
+            type="date"
+            value={dateFilter}
+            onChange={(event) => {
+              setDateFilter(event.target.value);
+              setCurrentPage(1);
+            }}
+            className="min-h-11 w-full rounded-xl border border-[#ded5ca] bg-white px-3 text-sm text-[#302820] outline-none focus:border-[#7a4e2a]"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="booking-category-filter"
+            className="mb-1.5 block text-xs font-medium text-[#756b60]"
+          >
+            Service category
+          </label>
+          <select
+            id="booking-category-filter"
+            value={categoryFilter}
+            onChange={(event) => {
+              setCategoryFilter(event.target.value);
+              setCurrentPage(1);
+            }}
+            className="min-h-11 w-full rounded-xl border border-[#ded5ca] bg-white px-3 text-sm text-[#302820] outline-none focus:border-[#7a4e2a]"
+          >
+            <option value="all">All categories</option>
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {(searchTerm || dateFilter || categoryFilter !== "all") && (
+          <div className="sm:col-span-2 lg:col-span-3">
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm("");
+                setDateFilter("");
+                setCategoryFilter("all");
+                setCurrentPage(1);
+              }}
+              className="text-sm font-medium text-[#62452e] hover:underline"
+            >
+              Clear all filters
+            </button>
+          </div>
+        )}
+      </div>
+
       {error && (
         <p
           role="alert"
@@ -126,7 +246,7 @@ export default function Bookings({
       )}
 
       <div className="space-y-4">
-        {bookings.map((booking) => {
+        {paginatedBookings.map((booking) => {
           const phoneDigits = booking.phone.replace(/\D/g, "");
 
           return (
@@ -176,9 +296,7 @@ export default function Bookings({
                       {booking.email}
                     </a>
                   ) : (
-                    <p className="mt-1 text-sm text-[#756b60]">
-                      Not provided
-                    </p>
+                    <p className="mt-1 text-sm text-[#756b60]">Not provided</p>
                   )}
                 </div>
 
@@ -277,7 +395,7 @@ export default function Bookings({
                     onChange={(event) =>
                       handleStatusChange(
                         booking,
-                        event.target.value as BookingStatus
+                        event.target.value as BookingStatus,
                       )
                     }
                     className="min-h-11 w-full rounded-xl border border-[#ded5ca] bg-white px-3 text-sm text-[#302820] outline-none focus:border-[#7a4e2a] disabled:cursor-wait disabled:opacity-60 sm:w-44"
@@ -299,7 +417,66 @@ export default function Bookings({
             </article>
           );
         })}
+
+        {filteredBookings.length === 0 && (
+          <div className="rounded-2xl border border-[#e8e0d6] bg-white p-10 text-center">
+            <h3 className="font-semibold text-[#302820]">
+              No matching bookings found
+            </h3>
+            <p className="mt-2 text-sm text-[#756b60]">
+              Try changing your search or filters.
+            </p>
+          </div>
+        )}
       </div>
+
+      {filteredBookings.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e8e0d6] pt-5">
+          <p className="text-sm text-[#756b60]">
+            Showing{" "}
+            <span className="font-medium text-[#302820]">
+              {startIndex + 1}–
+              {Math.min(
+                startIndex + BOOKINGS_PER_PAGE,
+                filteredBookings.length,
+              )}
+            </span>{" "}
+            of{" "}
+            <span className="font-medium text-[#302820]">
+              {filteredBookings.length}
+            </span>{" "}
+            bookings
+          </p>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+              aria-label="Previous bookings page"
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#ded5ca] text-[#62452e] transition hover:bg-[#f5f0ea] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronLeft size={19} aria-hidden="true" />
+            </button>
+
+            <span className="min-w-20 text-center text-sm text-[#756b60]">
+              Page {currentPage} of {totalPages}
+            </span>
+
+            <button
+              type="button"
+              disabled={currentPage >= totalPages}
+              onClick={() =>
+                setCurrentPage((page) => Math.min(totalPages, page + 1))
+              }
+              aria-label="Next bookings page"
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#ded5ca] text-[#62452e] transition hover:bg-[#f5f0ea] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronRight size={19} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

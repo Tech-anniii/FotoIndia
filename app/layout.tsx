@@ -1,9 +1,10 @@
-
 import type { Metadata } from "next";
 import "./globals.css";
 import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+
+import ConditionalSiteFooter from "@/components/ConditionalSiteFooter";
+import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://fotoindia.in"),
@@ -91,12 +92,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <ConditionalSiteFooter />
+
         <a
           href="#main-content"
           className="absolute left-[-10000px] top-4 z-[60] rounded-lg bg-white px-4 py-3 font-semibold text-black shadow-xl focus-visible:left-4"
         >
           Skip to content
         </a>
+
         <Header />
         {children}
         <Footer />

@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type Props = {
   children: ReactNode;
@@ -120,9 +121,9 @@ export default function HeroCarouselClient({
               type="button"
               onClick={() => goToSlide(activeIndex - 1)}
               aria-label="Previous photographs"
-              className="min-h-11 text-[9px] uppercase tracking-[0.2em] transition-opacity hover:opacity-50 sm:text-[10px]"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#51453a]/25 transition-colors hover:bg-[#51453a]/10 hover:opacity-80"
             >
-              Prev
+              <ChevronLeft size={19} aria-hidden="true" />
             </button>
 
             <span
@@ -138,9 +139,9 @@ export default function HeroCarouselClient({
               type="button"
               onClick={() => goToSlide(activeIndex + 1)}
               aria-label="Next photographs"
-              className="min-h-11 text-[9px] uppercase tracking-[0.2em] transition-opacity hover:opacity-50 sm:text-[10px]"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#51453a]/25 transition-colors hover:bg-[#51453a]/10 hover:opacity-80"
             >
-              Next
+              <ChevronRight size={19} aria-hidden="true" />
             </button>
           </div>
         </div>

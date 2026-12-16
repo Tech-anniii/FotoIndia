@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 import FilmsGallery from "@/components/FilmsGallery";
 import { getFilms } from "@/lib/supabase/films";
@@ -54,10 +55,10 @@ export default async function FilmsPage() {
         <div className="relative z-10 mx-auto max-w-4xl px-5 py-28 text-center sm:px-8">
           <Link
             href="/"
-            className="mb-10 inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-white/75 transition hover:text-white"
+            aria-label="Back to home"
+            className="mb-10 inline-flex min-h-11 min-w-11 items-center gap-2 text-xs uppercase tracking-[0.2em] text-white/75 transition hover:text-white"
           >
-            <span aria-hidden="true">←</span>
-            Back to home
+            <ArrowLeft size={18} aria-hidden="true" />
           </Link>
 
           <p className="text-xs uppercase tracking-[0.35em] text-[#e4c4a3]">
