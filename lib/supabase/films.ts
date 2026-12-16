@@ -139,6 +139,41 @@ export async function getFeaturedFilm(
   return data ? mapFilm(data as Record<string, unknown>) : null;
 }
 
+
+export async function getFeaturedServiceHeroFilm(
+  client: SupabaseClient,
+): Promise<Film | null> {
+  const { data, error } = await client
+    .from("films")
+    .select(columns)
+    .eq("is_published", true)
+    .eq("is_featured_service_hero", true)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data ? mapFilm(data as Record<string, unknown>) : null;
+}
+
+export async function setFeaturedServiceHeroFilm(
+  client: SupabaseClient,
+  filmId: string,
+): Promise<void> {
+  if (!filmId) {
+    throw new Error("Please select a film.");
+  }
+
+  const { error } = await client.rpc(
+    "set_featured_service_hero_film",
+    {
+      p_film_id: filmId,
+    },
+  );
+
+  if (error) throw error;
+}
+
+
 export async function setFeaturedFilm(
   client: SupabaseClient,
   filmId: string,
@@ -197,6 +232,7 @@ export async function updateFilm(
       is_published: input.isPublished,
       is_featured: input.isPublished ? undefined : false,
       sort_order: input.sortOrder,
+      is_featured_service_hero: input.isPublished ? undefined : false,
     })
     .eq("id", id)
     .select(columns)

@@ -1,158 +1,112 @@
-import Link from "next/link";
 
-import { PublicServiceImage } from "@/components/PublicServiceImage";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { getGallery } from "@/lib/supabase/gallery";
+import { getFeaturedFilm } from "@/lib/supabase/films";
 
 export default async function PortfolioHero() {
-  let featuredPhoto: Awaited<ReturnType<typeof getGallery>>[number] | null =
-    null;
+  let featuredFilm = null;
 
   try {
     const client = await createClient();
-    const gallery = await getGallery(client);
-
-    featuredPhoto = gallery.find((item) => item.featured && item.image) ?? null;
+    featuredFilm = await getFeaturedFilm(client);
   } catch {
-    // Keep the portfolio hero available if Supabase is temporarily unavailable.
+    // Keep the hero available if Supabase is temporarily unavailable.
   }
 
-  return (
-    <section className="portfolio-hero relative isolate min-h-[760px] overflow-hidden bg-[#211914] text-[#f4eee6] sm:min-h-[850px] lg:min-h-[900px]">
-      {/* Background atmosphere */}
-      <div className="portfolio-hero-glow portfolio-hero-glow-one" />
-      <div className="portfolio-hero-glow portfolio-hero-glow-two" />
-      <div className="portfolio-hero-grain" />
+  const videoId = featuredFilm?.youtubeVideoId;
 
-      <div className="relative z-10 mx-auto flex min-h-[760px] max-w-[1600px] flex-col px-5 pb-12 pt-32 sm:min-h-[850px] sm:px-8 sm:pt-36 lg:min-h-[900px] lg:px-16 lg:pt-40">
-        {/* Intro label */}
-        <div className="portfolio-hero-intro flex items-center gap-3">
-          <span className="h-px w-9 bg-[#c7a27e]" />
-          <p className="text-[9px] uppercase tracking-[0.35em] text-[#c7a27e] sm:text-[10px]">
-            FotoIndia Photography & Films
+  const videoUrl = videoId
+    ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&rel=0&playsinline=1&cc_load_policy=0&iv_load_policy=3&disablekb=1&fs=0`
+    : null;
+
+  return (
+    <section className="portfolio-experience relative isolate flex min-h-[560px] w-full flex-col overflow-hidden bg-[#ceac96] text-[#f4eee6] sm:min-h-[600px] lg:min-h-[660px]">
+      {/* Background video */}
+      <div className="portfolio-video-background absolute inset-0 z-0 overflow-hidden">
+        {videoUrl ? (
+          <iframe
+            src={videoUrl}
+            title="FotoIndia cinematic portfolio background"
+            allow="autoplay; encrypted-media"
+            referrerPolicy="strict-origin-when-cross-origin"
+            loading="eager"
+            tabIndex={-1}
+            aria-hidden="true"
+            className="portfolio-background-iframe pointer-events-none absolute left-1/2 top-1/2 border-0"
+          />
+        ) : (
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_40%,#73513e_0%,#211914_70%)]" />
+        )}
+      </div>
+
+      {/* Dark cinematic overlay */}
+      <div
+        aria-hidden="true"
+        className="portfolio-video-overlay absolute inset-0 z-[1]"
+      />
+
+      <div aria-hidden="true" className="portfolio-noise" />
+
+      {/* Main content */}
+      <div className="relative z-10 mx-auto flex min-h-[560px] w-full max-w-[1600px] flex-1 flex-col justify-between px-5 pb-7 pt-28 sm:min-h-[600px] sm:px-8 sm:pb-8 sm:pt-32 lg:min-h-[660px] lg:px-16 lg:pt-36">
+        <div className="portfolio-enter flex items-center gap-3">
+          <span className="h-px w-10 bg-[#d5b99a]" />
+          <p className="text-[9px] uppercase tracking-[0.32em] text-[#f0d3b5] sm:text-[10px]">
+            FotoIndia — Photography & Films
           </p>
         </div>
 
-        {/* Main composition */}
-        <div className="grid flex-1 items-center gap-12 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-10">
-          {/* Typography */}
-          <div className="portfolio-hero-copy relative z-20">
-            <p className="mb-5 text-[10px] uppercase tracking-[0.3em] text-white/45 sm:text-xs">
-              A collection of stories, emotions & memories
+        <div className="portfolio-copy relative z-10 my-auto max-w-5xl py-14">
+          <p className="mb-5 text-[9px] uppercase tracking-[0.28em] text-white/75 sm:text-[10px]">
+            A visual archive of beautiful beginnings
+          </p>
+
+          <h1 className="portfolio-display-title font-serif text-[clamp(4rem,10vw,8.5rem)] leading-[0.82] tracking-[-0.075em]">
+            <span className="block">The</span>
+            <span className="portfolio-title-accent block italic">
+              Portfolio.
+            </span>
+          </h1>
+
+          <div className="mt-7 flex max-w-xl gap-5 sm:mt-9">
+            <span className="mt-1 hidden h-14 w-px shrink-0 bg-[#d5b99a]/80 sm:block" />
+
+            <p className="max-w-md text-xs leading-7 text-white/85 sm:text-sm sm:leading-8">
+              Every celebration has its own rhythm. Every photograph holds a
+              feeling. Explore the weddings, people and moments we have had
+              the privilege to preserve.
             </p>
-
-            <h1 className="portfolio-hero-title font-serif text-[clamp(4.2rem,12vw,10.5rem)] leading-[0.77] tracking-[-0.075em]">
-              <span className="block">PORT</span>
-              <span className="portfolio-title-second block italic">FOLIO</span>
-            </h1>
-
-            <div className="mt-9 flex max-w-lg flex-col gap-6 sm:mt-12 sm:flex-row sm:items-start sm:gap-8">
-              <span className="hidden h-14 w-px bg-[#c7a27e]/70 sm:block" />
-
-              <p className="max-w-sm text-sm leading-7 text-white/60 sm:text-[15px]">
-                A visual journey through the moments that matter. From
-                heartfelt celebrations to beautiful beginnings, every frame
-                holds a story worth remembering.
-              </p>
-            </div>
-
-            <div className="mt-9 flex flex-wrap items-center gap-5 sm:mt-11">
-              <Link
-                href="#collections"
-                className="portfolio-hero-cta group inline-flex min-h-12 items-center gap-5 rounded-full bg-[#c7a27e] px-7 text-[10px] uppercase tracking-[0.2em] text-[#211914] transition duration-300 hover:-translate-y-1 hover:bg-[#e0c4a5]"
-              >
-                Explore the stories
-                <span className="text-lg transition-transform duration-300 group-hover:translate-x-1">
-                  →
-                </span>
-              </Link>
-
-              <span className="text-[9px] uppercase tracking-[0.2em] text-white/35">
-                Bengaluru · India
-              </span>
-            </div>
           </div>
 
-          {/* 3D photograph composition */}
-          <div className="portfolio-hero-visual relative mx-auto w-full max-w-[570px] lg:mx-0 lg:ml-auto">
-            <div className="portfolio-orbit portfolio-orbit-one" />
-            <div className="portfolio-orbit portfolio-orbit-two" />
+          <div className="mt-7 flex flex-wrap items-center gap-6">
+            <Link
+              href="#collections"
+              className="portfolio-explore-link group inline-flex min-h-11 items-center gap-5 rounded-full bg-[#c7a27e] px-7 text-[9px] uppercase tracking-[0.2em] text-[#211914] transition-all duration-300 hover:-translate-y-1 hover:bg-[#e0c4a5]"
+            >
+              Explore the collection
+              <span className="text-lg transition-transform duration-300 group-hover:translate-x-1">
+                ↗
+              </span>
+            </Link>
 
-            {/* Back decorative frame */}
-            <div className="portfolio-back-frame absolute left-[7%] top-[9%] h-[75%] w-[75%] border border-[#c7a27e]/30" />
-
-            {/* Main photo frame */}
-            <div className="portfolio-main-frame relative z-10 mx-auto w-[82%] rotate-[-4deg]">
-              <div className="relative aspect-[4/5] overflow-hidden border border-[#d5b99a]/45 bg-[#33271e] p-2 shadow-[0_35px_100px_rgba(0,0,0,0.55)] sm:p-3">
-                <div className="relative h-full w-full overflow-hidden bg-[#4a3829]">
-                  {featuredPhoto?.image ? (
-                    <PublicServiceImage
-                      src={featuredPhoto.image}
-                      alt={featuredPhoto.alt || featuredPhoto.title}
-                      sizes="(max-width: 1024px) 80vw, 40vw"
-                      layout="intrinsic"
-                      width={1200}
-                      height={1500}
-                      className="h-full w-full object-cover transition-transform duration-[1500ms] hover:scale-105"
-                    />
-                  ) : (
-                    <div className="portfolio-placeholder relative flex h-full flex-col items-center justify-center overflow-hidden text-center">
-                      <span className="portfolio-placeholder-ring absolute h-[75%] w-[75%] rounded-full border border-[#c7a27e]/20" />
-                      <span className="portfolio-placeholder-ring portfolio-placeholder-ring-two absolute h-[55%] w-[55%] rounded-full border border-[#c7a27e]/15" />
-
-                      <span className="relative font-serif text-7xl italic text-[#c7a27e]/80 sm:text-8xl">
-                        F.
-                      </span>
-                      <p className="relative mt-4 text-[8px] uppercase tracking-[0.3em] text-white/45">
-                        Your story begins here
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-white/5" />
-                </div>
-              </div>
-            </div>
-
-            {/* Floating number */}
-            <div className="portfolio-floating-number absolute -right-1 top-[4%] z-20 flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[#c7a27e]/50 bg-[#2b211a]/90 shadow-xl backdrop-blur-md sm:-right-2 sm:h-[100px] sm:w-[100px]">
-              <div className="text-center">
-                <span className="block font-serif text-3xl italic text-[#d5b99a] sm:text-4xl">
-                  01
-                </span>
-                <span className="text-[7px] uppercase tracking-[0.2em] text-white/55">
-                  The collection
-                </span>
-              </div>
-            </div>
-
-            {/* Bottom floating caption */}
-            <div className="portfolio-floating-caption absolute -bottom-5 left-0 z-20 border border-white/10 bg-[#2b211a]/90 px-5 py-4 shadow-2xl backdrop-blur-md sm:-left-5">
-              <p className="text-[8px] uppercase tracking-[0.25em] text-[#c7a27e]">
-                The art of remembering
-              </p>
-              <p className="mt-1 font-serif text-lg italic text-white/85">
-                Moments. Made timeless.
-              </p>
-            </div>
-
-            {/* Decorative corner */}
-            <span className="absolute -bottom-9 -right-2 -z-10 h-1/3 w-1/3 border-b border-r border-[#c7a27e]/30 sm:-right-7" />
+            <span className="text-[9px] uppercase tracking-[0.2em] text-white/75">
+              Bengaluru · India
+            </span>
           </div>
         </div>
 
-        {/* Bottom scroll indicator */}
-        <div className="portfolio-hero-footer flex items-center justify-between border-t border-white/10 pt-6">
-          <p className="text-[8px] uppercase tracking-[0.25em] text-white/35 sm:text-[9px]">
+        {/* Footer */}
+        <div className="flex items-center justify-between gap-4 border-t border-white/25 pt-5">
+          <p className="text-[8px] uppercase tracking-[0.2em] text-white/70 sm:text-[9px]">
             Weddings · Pre-weddings · Celebrations
           </p>
 
           <Link
             href="#collections"
-            className="group flex items-center gap-3 text-[8px] uppercase tracking-[0.2em] text-white/50 transition hover:text-[#d5b99a] sm:text-[9px]"
+            className="group flex shrink-0 items-center gap-3 text-[8px] uppercase tracking-[0.2em] text-white/75 transition hover:text-[#f0d3b5] sm:text-[9px]"
           >
             Scroll to explore
-            <span className="portfolio-scroll-arrow text-base">↓</span>
+            <span className="portfolio-scroll-indicator text-base">↓</span>
           </Link>
         </div>
       </div>

@@ -8,6 +8,7 @@ import { isValidServiceSlug } from "@/lib/service-slug";
 import ServicePageHero from "@/components/ServicePageHero";
 
 import JsonLd from "@/components/JsonLd";
+import { ArrowUpRight } from "lucide-react";
 
 async function findService(slug: string) {
   if (!isValidServiceSlug(slug)) return null;
@@ -180,51 +181,69 @@ export default async function ServicePage({
         introduction={getLocalIntroduction(service.title)}
         image={service.image}
         alt={service.alt}
+        bookingHref={`/booking?service=${encodeURIComponent(service.id)}`}
       />
 
-      <ServicePageHero
-        title={service.title}
-        description={service.description}
-        introduction={getLocalIntroduction(service.title)}
-        image={service.image}
-        alt={service.alt}
-      />
+      <section
+        id="service-portfolio"
+        className="scroll-mt-24 bg-[#fffdf9] px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28"
+      >
+        <div className="mx-auto w-full max-w-7xl">
+          <div className="mb-12 grid min-w-0 gap-6 md:grid-cols-[1fr_0.65fr] md:items-end lg:mb-16">
+            <div className="min-w-0">
+              <div className="mb-5 flex items-center gap-3">
+                <span className="h-px w-9 bg-[#987658]" />
+                <p className="text-[10px] uppercase tracking-[0.28em] text-[#8a6d54]">
+                  Selected stories
+                </p>
+              </div>
 
-      <section className="px-5 py-20 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-10">
-            <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
-              Portfolio
+              <h2 className="serif max-w-3xl break-words text-4xl leading-[1.05] tracking-tight text-[#392b24] sm:text-5xl lg:text-6xl">
+                Moments we&apos;ve turned into memories.
+              </h2>
+            </div>
+
+            <p className="max-w-md text-sm leading-7 text-[#817367] md:justify-self-end">
+              Explore a selection of our {service.title.toLowerCase()}{" "}
+              photographs. Every frame is created with attention to the people,
+              emotions and details that make each story unique.
             </p>
-
-            <h2 className="serif mt-3 break-words text-4xl sm:text-6xl">
-              Our {service.title} Work
-            </h2>
           </div>
 
-          <GalleryGrid serviceId={service.id} />
+          <div className="min-w-0">
+            <GalleryGrid serviceId={service.id} />
+          </div>
         </div>
       </section>
 
-      <section className="bg-[#211d19] px-5 py-20 text-white sm:px-8 lg:px-12 md:py-28">
-        <div className="mx-auto max-w-4xl text-center">
-          <p className="text-xs uppercase tracking-[0.25em] text-white/70">
-            Let&apos;s Create Something Beautiful
-          </p>
+      <section className="relative isolate overflow-hidden bg-[#fffdf9] px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
+        <div className="pointer-events-none absolute -right-32 -top-32 -z-10 h-96 w-96 rounded-full bg-[#987658]/15 blur-3xl" />
 
-          <h2 className="mt-5 text-4xl font-serif sm:text-5xl">
-            Book FotoIndia
-          </h2>
+        <div className="mx-auto grid w-full max-w-7xl min-w-0 gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="min-w-0">
+            <div className="mb-6 flex items-center gap-3">
+              <span className="h-px w-9 bg-[#c6a98c]" />
+              <p className="text-[10px] uppercase tracking-[0.28em] text-[#c6a98c]">
+                Your story starts here
+              </p>
+            </div>
 
-          <p className="mx-auto mt-5 max-w-xl text-white/70">
-            Get in touch with our team to discuss your photography requirements.
-          </p>
+            <h2 className="serif max-w-3xl break-words text-4xl leading-[1.05] tracking-tight sm:text-5xl lg:text-7xl">
+              Let&apos;s make something worth remembering.
+            </h2>
+
+            <p className="mt-6 max-w-xl text-sm leading-7 text-white/60 sm:text-base">
+              Tell us about your occasion. We&apos;ll help you plan photography
+              and videography that feels personal to your story.
+            </p>
+          </div>
 
           <Link
             href={`/booking?service=${encodeURIComponent(service.id)}`}
-            className="mt-8 inline-block rounded-full bg-[#e7d8c5] px-7 py-3 text-sm font-medium text-[#171513] transition hover:bg-white"
+            className="inline-flex min-h-14 w-fit shrink-0 items-center gap-5 rounded-full bg-[#e9e0d5] px-7 py-4 text-xs font-medium uppercase tracking-[0.12em] text-[#392b24] transition-colors duration-300 hover:bg-[#987658]"
           >
-            Book This Service
+            Book this service
+            <ArrowUpRight size={17} />
           </Link>
         </div>
       </section>

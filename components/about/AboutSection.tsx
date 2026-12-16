@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, Camera, Film, Heart, MapPin, Sparkles } from "lucide-react";
+import {ArrowUpRight, Camera, Film, Heart, MapPin, Sparkles } from "lucide-react";
 
 const specialties = [
   {

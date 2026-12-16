@@ -25,6 +25,7 @@ import {
   updateFilm,
   deleteFilm,
   setFeaturedFilm,
+  setFeaturedServiceHeroFilm,
 } from "@/lib/supabase/films";
 import { updateBookingStatus } from "@/lib/supabase/bookings";
 import { requireAdministratorClient } from "@/lib/supabase/admin";
@@ -436,5 +437,13 @@ export async function setFeaturedFilmAction(id: string) {
 
   return runMutation("set featured film", () =>
     setFeaturedFilm(client, id),
+  );
+}
+
+export async function setFeaturedServiceHeroFilmAction(id: string) {
+  const client = await requireAdministratorClient();
+
+  return runMutation("set service hero featured film", () =>
+    setFeaturedServiceHeroFilm(client, id),
   );
 }

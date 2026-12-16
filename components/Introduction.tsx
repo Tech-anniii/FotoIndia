@@ -331,7 +331,7 @@ export default function ExperienceSection() {
           {/* Interactive CTA */}
           <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
-              href="/#services"
+              href="/about"
               className="group relative inline-flex min-h-11 items-center gap-3 overflow-hidden rounded-full border border-[#9c7d64]/45 bg-[#34251e] px-7 py-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#f5eee8] shadow-[0_12px_28px_rgba(52,37,30,0.16)] transition-all duration-500 hover:-translate-y-0.5 hover:bg-[#49372c] hover:shadow-[0_18px_36px_rgba(52,37,30,0.22)]"
             >
               <span

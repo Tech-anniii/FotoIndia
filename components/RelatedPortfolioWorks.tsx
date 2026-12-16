@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getGallery } from "@/lib/supabase/gallery";
@@ -22,7 +21,7 @@ export default async function RelatedPortfolioWorks({
     relatedItems = items
       .filter(
         (item) =>
-          item.id !== currentId && item.category === category && item.image
+          item.id !== currentId && item.category === category && item.image,
       )
       .slice(0, 3);
   } catch {
@@ -35,9 +34,7 @@ export default async function RelatedPortfolioWorks({
     <section className="related-portfolio">
       <div className="container">
         <PortfolioReveal className="related-portfolio-heading">
-          <p className="portfolio-detail-eyebrow">
-            Continue exploring
-          </p>
+          <p className="portfolio-detail-eyebrow">Continue exploring</p>
 
           <h2 className="serif">More from the collection.</h2>
         </PortfolioReveal>
@@ -53,12 +50,12 @@ export default async function RelatedPortfolioWorks({
                 href={`/portfolio/${item.id}`}
                 className="related-portfolio-card"
               >
-                <div className="related-portfolio-image">
+                <div className="related-portfolio-image group relative aspect-[4/5] w-full overflow-hidden bg-[#e9e0d5]">
                   <PublicServiceImage
                     src={item.image!}
                     alt={item.alt}
-                    sizes="(max-width: 768px) 50vw, 30vw"
-                    className="related-portfolio-photo"
+                    sizes="(max-width: 768px) 85vw, 30vw"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
 
                   <span className="related-portfolio-arrow" aria-hidden="true">

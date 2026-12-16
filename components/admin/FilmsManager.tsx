@@ -1,17 +1,21 @@
 "use client";
 
+"use client";
+
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Image from "next/image";
 
 import type { Film, FilmInput } from "@/lib/cms-types";
 import { createClient } from "@/lib/supabase/client";
-import { getFilms } from "@/lib/supabase/films";
+import { getFilms, getFeaturedServiceHeroFilm } from "@/lib/supabase/films";
+
 import {
   createFilmAction,
   updateFilmAction,
   deleteFilmAction,
   setFeaturedFilmAction,
+  setFeaturedServiceHeroFilmAction,
 } from "@/app/admin/actions";
 
 const emptyFilm = (): FilmInput => ({
@@ -70,13 +74,22 @@ export default function FilmsManager() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  const [serviceHeroFilmId, setServiceHeroFilmId] = useState<string | null>(
+    null,
+  );
+
   const loadFilms = useCallback(async () => {
     setLoading(true);
     setError("");
 
     try {
-      const result = await getFilms(client);
+      const [result, serviceHeroFilm] = await Promise.all([
+        getFilms(client),
+        getFeaturedServiceHeroFilm(client),
+      ]);
+
       setFilms(result);
+      setServiceHeroFilmId(serviceHeroFilm?.id ?? null);
     } catch {
       setError("Unable to load films. Please refresh and try again.");
     } finally {
@@ -197,6 +210,29 @@ export default function FilmsManager() {
     }
   }
 
+  async function handleSetServiceHeroFeatured(film: Film) {
+    if (!film.isPublished || serviceHeroFilmId === film.id || saving) return;
+
+    setSaving(true);
+    setError("");
+    setMessage("");
+
+    try {
+      await setFeaturedServiceHeroFilmAction(film.id);
+
+      const selectedFilm = await getFeaturedServiceHeroFilm(client);
+      setServiceHeroFilmId(selectedFilm?.id ?? null);
+
+      setMessage(`"${film.title}" is now the featured Service Page Hero film.`);
+    } catch {
+      setError(
+        "Unable to update the Service Page Hero film. Please try again.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function handleDelete(film: Film) {
     if (!window.confirm(`Delete "${film.title}"?`)) return;
 
@@ -207,6 +243,11 @@ export default function FilmsManager() {
     try {
       await deleteFilmAction(film.id);
       setFilms((current) => current.filter((item) => item.id !== film.id));
+
+      if (serviceHeroFilmId === film.id) {
+        setServiceHeroFilmId(null);
+      }
+
       setMessage("Film deleted successfully.");
 
       if (editingId === film.id) resetForm();
@@ -434,6 +475,12 @@ export default function FilmsManager() {
                         Homepage Featured
                       </span>
                     )}
+
+                    {serviceHeroFilmId === film.id && (
+                      <span className="rounded-full bg-[#e7e0d6] px-3 py-1 font-medium text-[#60452f]">
+                        Service Page Hero
+                      </span>
+                    )}
                   </div>
 
                   <a
@@ -444,7 +491,6 @@ export default function FilmsManager() {
                   >
                     Open on YouTube
                   </a>
-                  
 
                   <button
                     type="button"
@@ -457,6 +503,23 @@ export default function FilmsManager() {
                       : !film.isPublished
                         ? "Publish film to feature it"
                         : "Set as Homepage Featured Film"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => void handleSetServiceHeroFeatured(film)}
+                    disabled={
+                      saving ||
+                      !film.isPublished ||
+                      serviceHeroFilmId === film.id
+                    }
+                    className="mt-3 w-full rounded-full border border-[#8b735b] px-4 py-3 text-sm font-medium text-[#60452f] transition hover:bg-[#f1eee9] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {serviceHeroFilmId === film.id
+                      ? "Currently Used on Service Pages"
+                      : !film.isPublished
+                        ? "Publish film to use it"
+                        : "Set as Service Page Hero Film"}
                   </button>
 
                   <div className="mt-5 flex gap-2">

@@ -1,5 +1,3 @@
-import FeaturedHeroCarousel from "@/components/FeaturedHeroCarousel";
-import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ServicesGrid from "@/components/ServicesGrid";
@@ -15,17 +13,13 @@ import ContactSection from "@/components/ContactSection";
 
 import {
   ArrowRight,
-  CalendarDays,
   ChevronDown,
-  ExternalLink,
-  MapPin,
-  Phone,
 } from "lucide-react";
 import Introduction from "@/components/Introduction";
 import AlbumsFilmsSection from "@/components/AlbumsFilmsSection";
 
 export const metadata: Metadata = {
-  title: "Professional Photographers in Bengaluru | FotoIndia",
+  title: "FotoIndia | Professional Photographers in Bengaluru",
   description:
     "Looking for professional photographers in Bengaluru? FotoIndia offers wedding photography, pre-wedding shoots, event photography and cinematic videography.",
 

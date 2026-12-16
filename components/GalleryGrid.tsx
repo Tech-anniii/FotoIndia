@@ -28,8 +28,8 @@ export default async function GalleryGrid({
       : await getGallery(client);
   } catch {
     return (
-      <div className="py-16 text-center">
-        <p className="text-black/60">
+      <div className="w-full min-w-0 py-20 text-center">
+        <p className="text-sm text-[#6e6258]">
           Gallery is temporarily unavailable.
         </p>
       </div>
@@ -46,8 +46,11 @@ export default async function GalleryGrid({
 
   if (!gallery.length) {
     return (
-      <div className="py-16 text-center">
-        <p className="text-black/60">
+      <div className="w-full min-w-0 py-20 text-center">
+        <p className="serif text-2xl text-[#302820]">
+          The story is still unfolding.
+        </p>
+        <p className="mt-2 text-sm text-[#756b60]">
           No photography work available yet.
         </p>
       </div>
@@ -55,8 +58,8 @@ export default async function GalleryGrid({
   }
 
   return (
-    <ScrollReveal className="gallery-scroll-reveal">
-      <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+    <ScrollReveal className="gallery-scroll-reveal w-full min-w-0">
+      <div className="columns-1 gap-x-5 sm:columns-2 lg:columns-3">
         {gallery.map((item, index) => (
           <article
             key={item.id}
@@ -66,41 +69,44 @@ export default async function GalleryGrid({
                 "--reveal-delay": `${(index % 6) * 90}ms`,
               } as React.CSSProperties
             }
-            className="group mb-4 break-inside-avoid overflow-hidden bg-transparent"
+            className="group mb-7 w-full min-w-0 break-inside-avoid"
           >
-            <div className="overflow-hidden bg-[#e7e0d6]">
+            <div className="relative w-full overflow-hidden bg-[#e9e0d5]">
               {item.image ? (
                 <PublicServiceImage
                   src={item.image}
                   alt={item.alt}
-                  sizes="(max-width: 639px) calc(100vw - 2.5rem), (max-width: 1023px) calc((100vw - 5.25rem) / 2), (max-width: 1375px) calc((100vw - 8.5rem) / 3), 414px"
+                  sizes="(max-width: 639px) calc(100vw - 2.5rem), (max-width: 1023px) calc((100vw - 4rem) / 2), (max-width: 1375px) calc((100vw - 7rem) / 3), 414px"
                   layout="intrinsic"
                   width={1200}
                   height={800}
-                  className="h-auto w-full object-cover transition duration-700 group-hover:scale-[1.025]"
+                  className="block h-auto w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
                 />
               ) : (
-                <div className="flex aspect-[4/3] items-center justify-center text-sm text-black/60">
+                <div className="flex aspect-[4/3] w-full items-center justify-center text-sm text-[#756b60]">
                   Image coming soon
                 </div>
               )}
             </div>
 
-            <div className="py-3">
-              <h3 className="serif break-words text-xl">
-                {item.title}
-              </h3>
+            <div className="flex min-w-0 items-start justify-between gap-3 border-b border-[#302820]/10 py-4">
+              <div className="min-w-0">
+                <h3 className="serif break-words text-lg leading-snug text-[#302820] sm:text-xl">
+                  {item.title}
+                </h3>
 
-              <p className="mt-1 text-[10px] uppercase tracking-[.2em] text-black/55">
-                {item.category}
-              </p>
+                <p className="mt-2 break-words text-[9px] uppercase tracking-[0.2em] text-[#756b60]">
+                  {item.category}
+                </p>
+              </div>
 
               {linkToStory && (
                 <Link
                   href={`/portfolio/${item.id}`}
-                  className="mt-3 inline-flex min-h-10 items-center text-[10px] uppercase tracking-[.18em] underline underline-offset-4"
+                  aria-label={`View photograph: ${item.title}`}
+                  className="mt-1 inline-flex min-h-10 shrink-0 items-center text-[10px] uppercase tracking-[0.15em] text-[#302820] underline underline-offset-4 transition-opacity hover:opacity-50"
                 >
-                  View photograph
+                  View
                 </Link>
               )}
             </div>

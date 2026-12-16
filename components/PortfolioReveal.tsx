@@ -18,7 +18,6 @@ export default function PortfolioReveal({
 
   useEffect(() => {
     const element = elementRef.current;
-
     if (!element) return;
 
     const reducedMotion = window.matchMedia(
@@ -31,6 +30,7 @@ export default function PortfolioReveal({
     }
 
     element.style.setProperty("--reveal-delay", `${delay}ms`);
+    element.classList.add("is-pending");
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -40,11 +40,11 @@ export default function PortfolioReveal({
         }
       },
       {
-        threshold: 0.12,
-        rootMargin: "0px 0px -45px 0px",
+        threshold: 0.08,
+        rootMargin: "0px 0px -35px 0px",
       }
     );
-    element.classList.add("is-pending");
+
     observer.observe(element);
 
     return () => observer.disconnect();

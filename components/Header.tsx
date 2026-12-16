@@ -78,7 +78,7 @@ export function Header({ belowHero = false }: HeaderProps) {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-all duration-500 ${
+      className={`sticky top-0 z-50  w-full transition-all duration-500 ${
         scrolled
           ? "bg-[#f5eee8]/92 backdrop-blur-md shadow-[0_8px_30px_rgb(48,37,31,0.06)]"
           : "bg-[#f5eee8]"
@@ -272,7 +272,7 @@ export function Header({ belowHero = false }: HeaderProps) {
               aria-label={
                 menuOpen ? "Close navigation menu" : "Open navigation menu"
               }
-              className="ml-auto inline-flex h-10 w-10 items-center justify-center border border-[#b9a99b]/70 bg-[#f9f5f1]/50 text-[#30251f] transition-all duration-300 hover:border-[#a17b5e] hover:bg-[#e9ded4] active:scale-95 lg:hidden"
+              className="ml-auto inline-flex h-10 w-10 items-center justify-center border border-[#b9a99b]/70 bg-[#f9f5f1]/50 text-[#30251f] transition-all duration-300 hover:border-[#a17b5e] hover:bg-[#e9ded4] active:scale-95 lg:hidden cursor-pointer"
             >
               {menuOpen ? (
                 <X aria-hidden="true" size={18} strokeWidth={1.5} />

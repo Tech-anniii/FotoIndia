@@ -55,38 +55,43 @@ const breadcrumbSchema = {
 
 export default function PortfolioPage() {
   return (
-    <main id="main-content" tabIndex={-1}>
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="w-full min-w-0 overflow-x-clip bg-[#f4eee6]"
+    >
       <JsonLd data={breadcrumbSchema} />
 
-      {/* Editorial portfolio hero */}
       <PortfolioHero />
 
-      {/* Collection introduction */}
-      <section className="relative px-5 pb-12 pt-20 sm:px-8 md:pb-16 md:pt-28">
-        <PortfolioReveal className="mx-auto grid max-w-7xl gap-8 md:grid-cols-[1fr_1.1fr] md:items-end md:gap-16">
-          <div>
-            <p className="mb-5 flex items-center gap-3 text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
-              <span className="h-px w-8 bg-[var(--accent)]" />
+      {/* Editorial introduction */}
+      <section className="relative w-full px-5 pb-16 pt-24 sm:px-8 md:pb-24 md:pt-32 lg:px-12">
+        <PortfolioReveal className="mx-auto grid w-full max-w-[1400px] min-w-0 gap-10 md:grid-cols-[1fr_0.85fr] md:items-end md:gap-20">
+          <div className="min-w-0">
+            <p className="mb-6 flex items-center gap-3 text-[9px] uppercase tracking-[0.28em] text-[#92745c]">
+              <span className="h-px w-9 bg-[#92745c]" />
               The FotoIndia collection
             </p>
 
-            <h2 className="serif max-w-xl text-4xl leading-[1.12] tracking-[-0.035em] sm:text-5xl md:text-6xl">
-              Stories worth
+            <h2 className="serif max-w-2xl text-[clamp(2.7rem,6vw,5.5rem)] leading-[1.02] tracking-[-0.045em] text-[#302820]">
+              Not just photographs.
               <br />
-              <span className="italic text-[var(--accent)]">remembering.</span>
+              <span className="italic text-[#a17d61]">
+                A lifetime of feelings.
+              </span>
             </h2>
           </div>
 
-          <div className="max-w-lg md:ml-auto">
-            <p className="text-sm leading-8 text-[var(--muted)] sm:text-base">
+          <div className="min-w-0 md:ml-auto md:max-w-lg">
+            <p className="text-sm leading-8 text-[#756b60] sm:text-base">
               From intimate celebrations to once-in-a-lifetime occasions, every
               photograph holds a feeling. Explore a collection of moments,
               people and stories captured with care.
             </p>
 
-            <div className="mt-7 flex items-center gap-4">
+            <div className="mt-8 flex items-center gap-4">
               <span className="h-px w-10 bg-[#b9aa9a]" />
-              <span className="text-[10px] uppercase tracking-[0.22em] text-[#74685d]">
+              <span className="text-[9px] uppercase tracking-[0.24em] text-[#74685d]">
                 Photography & Films
               </span>
             </div>
@@ -94,42 +99,44 @@ export default function PortfolioPage() {
         </PortfolioReveal>
       </section>
 
-      {/* Existing dynamic portfolio collections */}
-      <section aria-label="Photography collections" className="pb-20 md:pb-28">
-        <PortfolioCollections />
+      {/* Dynamic collections */}
+      <section
+        id="collections"
+        aria-label="Photography collections"
+        className="w-full min-w-0 px-5 pb-24 sm:px-8 md:pb-32 lg:px-12"
+      >
+        <div className="mx-auto w-full max-w-[1400px] min-w-0">
+          <PortfolioCollections />
+        </div>
       </section>
 
-      {/* Booking call to action */}
-      <section className="px-5 pb-20 sm:px-8 md:pb-28">
-        <PortfolioReveal className="relative mx-auto max-w-7xl overflow-hidden bg-[#211d19] px-7 py-16 text-[#f3eee7] sm:px-12 md:px-16 md:py-24">
-          {/* Decorative background details */}
+      {/* Enquiry section */}
+      <section className="w-full px-5 pb-20 sm:px-8 md:pb-28 lg:px-12">
+        <PortfolioReveal className="portfolio-cta-panel relative mx-auto w-full max-w-[1400px] overflow-hidden bg-[#211914] px-7 py-16 text-[#f3eee7] sm:px-12 md:px-16 md:py-24">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full border border-white/10 md:h-[30rem] md:w-[30rem]"
+            className="portfolio-cta-ring portfolio-cta-ring-one"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border border-white/10 md:h-[22rem] md:w-[22rem]"
+            className="portfolio-cta-ring portfolio-cta-ring-two"
           />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 right-0 h-1/2 w-1/2 bg-[radial-gradient(ellipse_at_bottom_right,rgba(255,255,255,0.08),transparent_70%)]"
-          />
+          <div aria-hidden="true" className="portfolio-cta-glow" />
 
-          <div className="relative z-10 grid gap-10 md:grid-cols-[1fr_auto] md:items-end">
-            <div className="max-w-3xl">
-              <p className="mb-6 flex items-center gap-3 text-[10px] uppercase tracking-[0.28em] text-[#c8a995]">
+          <div className="relative z-10 grid min-w-0 gap-12 md:grid-cols-[1fr_auto] md:items-end">
+            <div className="max-w-3xl min-w-0">
+              <p className="mb-6 flex items-center gap-3 text-[9px] uppercase tracking-[0.28em] text-[#c8a995]">
                 <span className="h-px w-8 bg-[#c8a995]" />
                 Let’s create something meaningful
               </p>
 
-              <h2 className="serif text-4xl leading-[1.12] tracking-[-0.035em] sm:text-5xl md:text-7xl">
-                Your story deserves
+              <h2 className="serif text-[clamp(2.5rem,6vw,5.8rem)] leading-[1.04] tracking-[-0.04em]">
+                The next story
                 <br />
-                <span className="italic text-[#c8a995]">to be remembered.</span>
+                <span className="italic text-[#c8a995]">could be yours.</span>
               </h2>
 
-              <p className="mt-7 max-w-lg text-sm leading-7 text-white/65 sm:text-base sm:leading-8">
+              <p className="mt-7 max-w-xl text-sm leading-8 text-white/60 sm:text-base">
                 Tell us about your celebration. We would love to hear your story
                 and create photographs and films you can return to for years to
                 come.
@@ -139,21 +146,18 @@ export default function PortfolioPage() {
             <div className="relative">
               <Link
                 href="/booking"
-                className="group inline-flex min-h-14 items-center justify-center gap-8 border border-[#e9e0d5]/50 px-7 py-4 text-[10px] uppercase tracking-[0.2em] text-[#f3eee7] transition-all duration-300 hover:border-[#e9e0d5] hover:bg-[#e9e0d5] hover:text-[#211d19]"
+                className="portfolio-cta-button group inline-flex min-h-14 w-full items-center justify-center gap-7 border border-[#e9e0d5]/45 px-7 py-4 text-[9px] uppercase tracking-[0.2em] text-[#f3eee7] transition-all duration-500 hover:border-[#e9e0d5] hover:bg-[#e9e0d5] hover:text-[#211914] sm:w-auto"
               >
                 Make an enquiry
-                <span
-                  aria-hidden="true"
-                  className="text-lg transition-transform duration-300 group-hover:translate-x-1"
-                >
+                <span className="text-lg transition-transform duration-300 group-hover:translate-x-1">
                   ↗
                 </span>
               </Link>
             </div>
           </div>
 
-          <div className="relative z-10 mt-14 border-t border-white/15 pt-5">
-            <p className="text-[9px] uppercase tracking-[0.24em] text-white/40">
+          <div className="relative z-10 mt-16 border-t border-white/15 pt-5">
+            <p className="text-[8px] uppercase tracking-[0.24em] text-white/40">
               FotoIndia · Wedding Photographers & Filmmakers
             </p>
           </div>
