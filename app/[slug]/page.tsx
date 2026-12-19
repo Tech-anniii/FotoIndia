@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import GalleryGrid from "@/components/GalleryGrid";
 import { getServiceBySlug } from "@/lib/supabase/services";
 import { createClient } from "@/lib/supabase/server";
@@ -10,7 +11,7 @@ import ServicePageHero from "@/components/ServicePageHero";
 import JsonLd from "@/components/JsonLd";
 import { ArrowUpRight } from "lucide-react";
 
-async function findService(slug: string) {
+const findService = cache(async (slug: string) => {
   if (!isValidServiceSlug(slug)) return null;
 
   try {
@@ -22,7 +23,7 @@ async function findService(slug: string) {
     });
     throw new Error("Service content is temporarily unavailable.");
   }
-}
+});
 
 function getLocalIntroduction(title: string) {
   const serviceType = title.toLowerCase();

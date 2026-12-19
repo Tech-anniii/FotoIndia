@@ -10,13 +10,11 @@ const videos = [
     id: "l_f6tv691SU",
     title: "FotoIndia wedding film",
     caption: "The moments",
-    tag: "Reel 01",
   },
   {
     id: "2sQaI5Jmvow",
     title: "FotoIndia wedding moments",
     caption: "The memories",
-    tag: "Reel 02",
   },
 ];
 
@@ -24,7 +22,6 @@ function VideoFrame({
   id,
   title,
   caption,
-  tag,
   side,
   depth = "inner",
   parallaxY = 0,
@@ -32,7 +29,6 @@ function VideoFrame({
   id: string;
   title: string;
   caption: string;
-  tag: string;
   side: "left" | "right";
   depth?: "inner" | "outer";
   parallaxY?: number;
@@ -107,7 +103,7 @@ function VideoFrame({
               ? "transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 500ms ease"
               : "transform 700ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 500ms ease",
           }}
-          className="relative rounded-sm border border-[#34251e]/10 bg-[#fffdf9] p-2 pb-3 shadow-[0_22px_48px_rgba(52,37,30,0.16),0_6px_14px_rgba(52,37,30,0.08)] group-hover:shadow-[0_32px_65px_rgba(52,37,30,0.24)]"
+          className="relative bg-transparent shadow-[0_24px_55px_rgba(52,37,30,0.20)] transition-shadow duration-500 group-hover:shadow-[0_32px_70px_rgba(52,37,30,0.28)]"
         >
           {/* Interactive Cursor Sheen */}
           <div
@@ -120,7 +116,7 @@ function VideoFrame({
           />
 
           {/* Full-Bleed Vertical Video Viewport (Scales 16:9 embed to fill 3:4 cleanly without black bars) */}
-          <div className="relative aspect-[3/4] overflow-hidden bg-[#d8c9bb]">
+          <div className="relative aspect-[3/4] overflow-hidden rounded-[3px] bg-[#d8c9bb]">
             <iframe
               src={embedUrl}
               title={title}
@@ -131,18 +127,11 @@ function VideoFrame({
               tabIndex={-1}
             />
 
-            {/* Subtle Film Grain / Vignette Overlay */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#241914]/45 via-transparent to-[#241914]/15" />
-
-            {/* Corner Reel Tag */}
-            <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full border border-white/30 bg-[#34251e]/45 px-2 py-0.5 text-[7px] uppercase tracking-[0.2em] text-[#fffdf9] backdrop-blur-sm">
-              <Film size={8} strokeWidth={1.75} />
-              {tag}
-            </span>
+            
           </div>
 
           {/* Print Frame Bottom Margin Caption */}
-          <div className="mt-2 flex items-center justify-between px-1">
+          <div className="mt-3 flex items-center justify-between px-0.5">
             <span className="font-serif text-[10px] italic text-[#49372c]">
               {caption}
             </span>
@@ -230,7 +219,6 @@ export default function ExperienceSection() {
               id={videos[1].id}
               title="FotoIndia wedding film - left outer"
               caption={videos[1].caption}
-              tag={videos[1].tag}
               side="left"
               depth="outer"
               parallaxY={scrollProgress * -24}
@@ -242,7 +230,6 @@ export default function ExperienceSection() {
               id={videos[0].id}
               title="FotoIndia wedding film - left inner"
               caption={videos[0].caption}
-              tag={videos[0].tag}
               side="left"
               depth="inner"
               parallaxY={scrollProgress * 22}
@@ -360,7 +347,6 @@ export default function ExperienceSection() {
               id={videos[1].id}
               title="FotoIndia wedding film - right inner"
               caption={videos[1].caption}
-              tag={videos[1].tag}
               side="right"
               depth="inner"
               parallaxY={scrollProgress * 22}
@@ -372,7 +358,6 @@ export default function ExperienceSection() {
               id={videos[0].id}
               title="FotoIndia wedding film - right outer"
               caption={videos[0].caption}
-              tag={videos[0].tag}
               side="right"
               depth="outer"
               parallaxY={scrollProgress * -24}
@@ -390,14 +375,12 @@ export default function ExperienceSection() {
             id={videos[0].id}
             title={videos[0].title}
             caption={videos[0].caption}
-            tag={videos[0].tag}
             side="left"
           />
           <VideoFrame
             id={videos[1].id}
             title={videos[1].title}
             caption={videos[1].caption}
-            tag={videos[1].tag}
             side="right"
           />
         </div>

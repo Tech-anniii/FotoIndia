@@ -17,14 +17,31 @@ import { businessInfo } from "@/lib/site";
 
 export function ContactSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const copyTimeoutRef = useRef<number | null>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [copiedField, setCopiedField] = useState<"phone" | "address" | null>(
     null
   );
+  const [copyError, setCopyError] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
+    if (
+      !("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setIsVisible(true);
+      return;
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -40,11 +57,26 @@ export function ContactSection() {
     return () => observer.disconnect();
   }, []);
 
-  function handleCopy(text: string, field: "phone" | "address") {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(text);
+  async function handleCopy(text: string, field: "phone" | "address") {
+    setCopyError("");
+
+    if (!navigator.clipboard) {
+      setCopyError("Copying is unavailable in this browser.");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(text);
       setCopiedField(field);
-      setTimeout(() => setCopiedField(null), 2000);
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+      copyTimeoutRef.current = window.setTimeout(() => {
+        setCopiedField(null);
+        copyTimeoutRef.current = null;
+      }, 2000);
+    } catch {
+      setCopyError("Unable to copy. Please select and copy the text manually.");
     }
   }
 
@@ -335,6 +367,12 @@ export function ContactSection() {
                     )}
                   </button>
                 </div>
+
+                {copyError && (
+                  <p role="alert" className="mt-2 text-xs text-red-700">
+                    {copyError}
+                  </p>
+                )}
 
                 {/* Studio Consultation Note */}
                 <div className="mt-5 flex items-center gap-3 text-xs text-[var(--muted,#6e5f55)]">

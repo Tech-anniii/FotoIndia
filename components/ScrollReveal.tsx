@@ -19,16 +19,17 @@ export default function ScrollReveal({
 
     if (!container) return;
 
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      return;
+    }
+
     const elements = container.querySelectorAll<HTMLElement>(
       "[data-scroll-reveal]"
     );
-
-    if (!("IntersectionObserver" in window)) {
-      elements.forEach((element) => {
-        element.dataset.visible = "true";
-      });
-      return;
-    }
+    container.dataset.scrollRevealEnabled = "true";
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -47,7 +48,10 @@ export default function ScrollReveal({
 
     elements.forEach((element) => observer.observe(element));
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      delete container.dataset.scrollRevealEnabled;
+    };
   }, []);
 
   return (

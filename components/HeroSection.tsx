@@ -1,52 +1,52 @@
+
 import Link from "next/link";
 import Image from "next/image";
 import FeaturedHeroCarousel from "@/components/FeaturedHeroCarousel";
+import HeroBackgroundVideo from "@/components/HeroBackgroundVideo";
+import { preload } from "react-dom";
+  
 
 export default function HeroSection() {
+  preload("/images/hero-video-poster.webp", {
+    as: "image",
+    fetchPriority: "high",
+  });
   return (
     <section
       aria-label="FotoIndia Featured Showcase"
-      className="relative isolate flex flex-col justify-between overflow-hidden bg-[#f1e9e1] px-4 pb-10 pt-12 text-[#392b24] sm:px-8 sm:pb-12 sm:pt-24 md:min-h-screen lg:px-12"
+      className="relative isolate flex min-h-[650px] flex-col justify-between overflow-hidden bg-[#f1e9e1] px-4 pb-10 pt-12 text-[#392b24] sm:min-h-[720px] sm:px-8 sm:pb-12 sm:pt-24 md:min-h-screen lg:px-12"
     >
-      {/* Blurred Background Video */}
+      {/* Background Video */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[-2] overflow-hidden"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
       >
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-80 blur-[1px] sm:blur-[5px]"
-        >
-          <source src="/videos/about-background.mp4" type="video/mp4" />
-        </video>
+        <HeroBackgroundVideo />
       </div>
 
-      {/* Warm Beige Overlay */}
+      {/* Beige Overlay */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[-1] bg-[#f1e9e1]/75"
+        className="pointer-events-none absolute inset-0 z-[1] bg-[#f1e9e1]/50"
       />
 
-      {/* Ambient Radial Illumination */}
+      {/* Ambient Illumination */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_32%,rgba(255,253,249,0.88),rgba(241,233,225,0.2)_62%,transparent_80%)]"
+        className="pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(ellipse_at_50%_32%,rgba(255,253,249,0.55),rgba(241,233,225,0.12)_62%,transparent_80%)]"
       />
 
-      {/* Subtle Architectural Vertical Center Hairline */}
+      {/* Center Hairline */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-px -translate-x-1/2 bg-[#392b24]/[0.04] lg:block"
+        className="pointer-events-none absolute inset-y-0 left-1/2 z-[3] hidden w-px -translate-x-1/2 bg-[#392b24]/[0.04] lg:block"
       />
 
+      {/* Main Content */}
       <div className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col items-center justify-between">
-        {/* Top Masthead & Brand Identity */}
+
+        {/* Logo and Tagline */}
         <div className="flex w-full flex-col items-center">
-          {/* FotoIndia Brand Logo */}
           <Link
             href="/"
             aria-label="FotoIndia home"
@@ -67,15 +67,16 @@ export default function HeroSection() {
             />
           </Link>
 
-          {/* Editorial Tagline */}
           <div className="mb-7 flex items-center justify-center gap-4 md:mb-9">
             <span
               aria-hidden="true"
               className="hidden h-px w-10 bg-[#89796c]/45 sm:block"
             />
+
             <p className="max-w-xl text-center text-[10px] font-medium uppercase leading-6 tracking-[0.28em] text-[#89796c] sm:text-[11px]">
               Wedding Photographers &amp; Filmmakers
             </p>
+
             <span
               aria-hidden="true"
               className="hidden h-px w-10 bg-[#89796c]/45 sm:block"
@@ -83,7 +84,7 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* Floating Cinematic Gallery */}
+        {/* Featured Gallery */}
         <div className="relative my-auto w-full py-5 sm:py-8">
           <FeaturedHeroCarousel />
         </div>

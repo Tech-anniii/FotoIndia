@@ -36,13 +36,15 @@ export function Header({ belowHero = false }: HeaderProps) {
 
   // Detect scroll to add subtle glassmorphism & shadow depth
   useEffect(() => {
+    if (pathname === "/" && !belowHero) return;
+
     const handleScroll = () => {
       setScrolled(window.scrollY > 24);
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [belowHero, pathname]);
 
   // Close mobile drawer on Escape key press & prevent body scroll when open
   useEffect(() => {
@@ -288,6 +290,7 @@ export function Header({ belowHero = false }: HeaderProps) {
       <div
         id="mobile-navigation"
         aria-hidden={!menuOpen}
+        inert={!menuOpen}
         className={`overflow-hidden border-b border-[#b9a99b]/60 bg-[#f5eee8]/98 backdrop-blur-lg transition-all duration-300 ease-in-out lg:hidden ${
           menuOpen
             ? "max-h-[calc(100vh-70px)] opacity-100 shadow-xl"

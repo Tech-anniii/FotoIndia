@@ -1,6 +1,5 @@
 "use client";
 
-"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -172,6 +171,10 @@ export default function FilmsManager() {
             a.sortOrder - b.sortOrder || b.createdAt.localeCompare(a.createdAt),
         );
       });
+
+      if (!saved.isPublished && serviceHeroFilmId === saved.id) {
+        setServiceHeroFilmId(null);
+      }
 
       setMessage(
         editingId ? "Film updated successfully." : "Film added successfully.",
