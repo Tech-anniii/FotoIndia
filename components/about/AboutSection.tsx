@@ -36,6 +36,13 @@ export default function AboutSection() {
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
+    if (
+      !("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setIsVisible(true);
+      return;
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {

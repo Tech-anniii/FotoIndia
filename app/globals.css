@@ -2457,7 +2457,7 @@ button, input, textarea, select { font: inherit; }
    GALLERY SCROLL REVEAL
 ========================================= */
 
-.gallery-scroll-reveal [data-scroll-reveal] {
+.gallery-scroll-reveal[data-scroll-reveal-enabled="true"] [data-scroll-reveal] {
   opacity: 0;
   transform: translateY(36px);
   transition:
@@ -2466,7 +2466,8 @@ button, input, textarea, select { font: inherit; }
   transition-delay: var(--reveal-delay, 0ms);
 }
 
-.gallery-scroll-reveal [data-scroll-reveal][data-visible="true"] {
+.gallery-scroll-reveal[data-scroll-reveal-enabled="true"]
+  [data-scroll-reveal][data-visible="true"] {
   opacity: 1;
   transform: translateY(0);
 }
@@ -2906,14 +2907,7 @@ body.admin-route footer {
   transform: translate(-50%, -50%);
 }
 
-/* Keep the text readable over changing video frames */
-
-
-.portfolio-video-background {
-  background: #211914;
-}
-
-.portfolio-background-iframe {
+.service-hero-background-iframe {
   width: 100vw;
   height: 56.25vw;
   min-width: 177.78vh;

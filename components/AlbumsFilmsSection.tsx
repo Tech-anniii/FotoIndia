@@ -1,275 +1,189 @@
-"use client";
 
-import Link from "next/link";
 import Image from "next/image";
-import React, { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Film, Images } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+
+import { createClient } from "@/lib/supabase/server";
+import { getCoupleAlbums } from "@/lib/supabase/albums";
+import { getFeaturedFilm, getFilms } from "@/lib/supabase/films";
 import { isOptimizablePublicImage } from "@/lib/public-service-image";
 
-const showcaseItems = [
-  {
-    eyebrow: "Wedding photography",
-    title: "Albums",
-    subtitle: "Browse photographs from the celebrations we have covered.",
-    link: "/albums",
-    linkLabel: "Visit the albums",
-    meta: "Curated Galleries",
-    icon: Images,
-    image: "/images/hero.png",
-    imagePosition: "center",
-  },
-  {
-    eyebrow: "Wedding films",
-    title: "Films",
-    subtitle: "Watch wedding celebrations and the people who shared them.",
-    link: "/films",
-    linkLabel: "Explore the films",
-    meta: "Cinematic Stories",
-    icon: Film,
-    image: "https://img.youtube.com/vi/l_f6tv691SU/maxresdefault.jpg",
-    imagePosition: "center",
-  },
-];
+import type { CoupleAlbum, Film } from "@/lib/cms-types";
 
-type ShowcaseItem = (typeof showcaseItems)[number];
+const FALLBACK_ALBUM_IMAGE = "/images/hero.png";
+const FALLBACK_FILM_IMAGE = "/images/hero.png";
 
-function ShowcaseTiltCard({
-  item,
-  index,
-  isVisible,
-}: {
-  item: ShowcaseItem;
-  index: number;
-  isVisible: boolean;
-}) {
-  const cardRef = useRef<HTMLAnchorElement>(null);
-  const [transform, setTransform] = useState(
-    "perspective(1100px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)"
-  );
-  const [glare, setGlare] = useState({ x: 50, y: 50, opacity: 0 });
-  const Icon = item.icon;
+export default async function AlbumsFilmsSection() {
+  let selectedAlbum: CoupleAlbum | null = null;
+  let selectedFilm: Film | null = null;
 
-  function handleMouseMove(e: React.MouseEvent<HTMLAnchorElement>) {
-    const el = cardRef.current;
-    if (!el) return;
+  try {
+    const supabase = await createClient();
 
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const [albumsResult, featuredFilmResult, filmsResult] =
+      await Promise.allSettled([
+        getCoupleAlbums(supabase, true),
+        getFeaturedFilm(supabase),
+        getFilms(supabase, true),
+      ]);
 
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
+    // Albums are already ordered by sort_order in the CMS query.
+    if (albumsResult.status === "fulfilled") {
+      selectedAlbum =
+        albumsResult.value.find((album) => album.coverImage?.trim()) ?? null;
+    } else {
+      console.error("Unable to load homepage albums.", albumsResult.reason);
+    }
 
-    // Gentle, refined 3D tilt (max ~4.5deg)
-    const rotateX = ((y - centerY) / centerY) * -4.5;
-    const rotateY = ((x - centerX) / centerX) * 4.5;
+    // Prefer the homepage featured film.
+    if (featuredFilmResult.status === "fulfilled") {
+      selectedFilm = featuredFilmResult.value;
+    } else {
+      console.error(
+        "Unable to load homepage featured film.",
+        featuredFilmResult.reason,
+      );
+    }
 
-    setTransform(
-      `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(
-        2
-      )}deg) scale3d(1.015, 1.015, 1.015)`
-    );
-    setGlare({
-      x: (x / rect.width) * 100,
-      y: (y / rect.height) * 100,
-      opacity: 1,
-    });
+    // If no featured film exists, use the first published film.
+    if (!selectedFilm && filmsResult.status === "fulfilled") {
+      selectedFilm =
+        filmsResult.value.find((film) => film.thumbnailUrl?.trim()) ??
+        filmsResult.value[0] ??
+        null;
+    }
+  } catch (error) {
+    console.error("Unable to load albums and films section.", error);
   }
 
-  function handleMouseLeave() {
-    setTransform(
-      "perspective(1100px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)"
-    );
-    setGlare((prev) => ({ ...prev, opacity: 0 }));
-  }
+  const albumImage =
+    selectedAlbum?.coverImage || FALLBACK_ALBUM_IMAGE;
 
-  return (
-    <div
-      className={`transition-all duration-1000 ease-out ${
-        isVisible ? "translate-y-0 opacity-100" : "translate-y-12 opacity-0"
-      }`}
-      style={{ transitionDelay: `${index * 160 + 150}ms` }}
-    >
-      <Link
-        ref={cardRef}
-        href={item.link}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        aria-label={`${item.linkLabel}: ${item.title}`}
-        style={{
-          transform,
-          transformStyle: "preserve-3d",
-          transition:
-            glare.opacity === 1
-              ? "transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 500ms ease"
-              : "transform 600ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 500ms ease",
-        }}
-        className="group relative block overflow-hidden rounded-2xl border border-[#33251f]/10 bg-[#fffdf9] p-3.5 shadow-[0_20px_55px_rgba(51,37,31,0.09)] outline-none hover:border-[#927965]/40 hover:shadow-[0_32px_75px_rgba(51,37,31,0.18)] focus-visible:ring-2 focus-visible:ring-[#927965] focus-visible:ring-offset-4 sm:p-4"
-      >
-        {/* Warm Interactive 3D Light Glare */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-30 transition-opacity duration-500"
-          style={{
-            opacity: glare.opacity,
-            background: `radial-gradient(520px circle at ${glare.x}% ${glare.y}%, rgba(245, 238, 232, 0.38), rgba(146, 121, 101, 0.08) 40%, transparent 75%)`,
-          }}
-        />
+  const filmImage =
+    selectedFilm?.thumbnailUrl ||
+    (selectedFilm?.youtubeVideoId
+      ? `https://img.youtube.com/vi/${selectedFilm.youtubeVideoId}/hqdefault.jpg`
+      : FALLBACK_FILM_IMAGE);
 
-        {/* Framed Image Container */}
-        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#e9ded4]">
-          <Image
-            src={item.image}
-            alt=""
-            fill
-            sizes="(max-width: 768px) 100vw, 50vw"
-            unoptimized={!isOptimizablePublicImage(item.image)}
-            className="object-cover transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
-            style={{ objectPosition: item.imagePosition }}
-          />
-
-          {/* Multi-layered editorial vignette */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#241914]/80 via-[#241914]/15 to-transparent transition-opacity duration-500 group-hover:opacity-90" />
-
-          {/* Architectural Inner Hairline Frame */}
-          <div className="pointer-events-none absolute inset-3 rounded-lg border border-white/25 transition-all duration-500 group-hover:inset-4 group-hover:border-white/45" />
-
-          {/* Top Bar: Index Pill & Category Tag */}
-          <div className="absolute inset-x-5 top-5 z-10 flex items-center justify-between sm:inset-x-6 sm:top-6">
-            
-
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-[#33251f]/35 px-3.5 py-1.5 text-[10px] uppercase tracking-[0.22em] text-[#f5eee8] backdrop-blur-md transition-all duration-500 group-hover:border-white/55 group-hover:bg-[#33251f]/55">
-              <Icon size={12} strokeWidth={1.6} />
-              {item.meta}
-            </span>
-          </div>
-
-          {/* Bottom Bar: Eyebrow & Subtle CTA */}
-          <div className="absolute inset-x-5 bottom-5 z-10 flex items-end justify-between sm:inset-x-6 sm:bottom-6">
-            <div>
-              <span className="block text-[10px] uppercase tracking-[0.28em] text-[#f5eee8]/90">
-                {item.eyebrow}
-              </span>
-              <span className="mt-1.5 block h-px w-8 bg-[#f5eee8]/60 transition-all duration-500 group-hover:w-16 group-hover:bg-[#fffdf9]" />
-            </div>
-
-            <span className="translate-y-2 text-[10px] uppercase tracking-[0.22em] text-white/0 transition-all duration-500 group-hover:translate-y-0 group-hover:text-white/95">
-              {item.linkLabel}
-            </span>
-          </div>
-        </div>
-
-        {/* Card Footer Details */}
-        <div className="relative z-10 flex items-start justify-between gap-5 px-2 pb-2 pt-6 sm:px-3">
-          <div>
-            <h3 className="font-serif text-3xl tracking-tight text-[#33251f] transition-colors duration-300 group-hover:text-[#927965] sm:text-4xl">
-              {item.title}
-            </h3>
-            <p className="mt-2 max-w-md text-sm leading-6 text-[#79695e]">
-              {item.subtitle}
-            </p>
-          </div>
-
-          {/* Interactive Magnetic Arrow Circle */}
-          <span
-            aria-hidden="true"
-            className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#33251f]/20 bg-[#f5eee8]/70 text-[#33251f] transition-all duration-500 group-hover:-translate-y-0.5 group-hover:border-[#33251f] group-hover:bg-[#33251f] group-hover:text-[#fffdf9]"
-          >
-            <ArrowUpRight
-              size={18}
-              strokeWidth={1.5}
-              className="transition-transform duration-500 group-hover:rotate-45"
-            />
-          </span>
-        </div>
-
-        {/* Bottom Accent Progress Line */}
-        <div className="mx-2 mt-4 h-px overflow-hidden bg-[#33251f]/12 sm:mx-3">
-          <div className="h-full w-0 bg-[#927965] transition-all duration-700 ease-out group-hover:w-full" />
-        </div>
-      </Link>
-    </div>
-  );
-}
-
-export default function AlbumsFilmsSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const showcaseItems = [
+    {
+      title: "Albums",
+      description:
+        selectedAlbum?.description ||
+        "Every photograph holds a feeling. Explore the celebrations, emotions and beautiful moments we've captured.",
+      link: selectedAlbum ? `/albums/${selectedAlbum.slug}` : "/albums",
+      linkLabel: "Explore albums",
+      image: albumImage,
+      alt:
+        selectedAlbum?.coverAlt ||
+        selectedAlbum?.coupleNames ||
+        "FotoIndia wedding album",
+    },
+    {
+      title: "Films",
+      description:
+        selectedFilm?.description ||
+        "The laughter, the promises, the little details. Relive your most meaningful moments through film.",
+      link: selectedFilm?.youtubeUrl || "/films",
+      linkLabel: "Watch films",
+      image: filmImage,
+      alt: selectedFilm?.title || "FotoIndia wedding film",
+      external: Boolean(selectedFilm),
+    },
+  ];
 
   return (
     <section
-      ref={sectionRef}
       aria-labelledby="stories-heading"
-      className="relative overflow-hidden bg-[#f5eee8] px-5 py-20 sm:px-8 md:py-28 lg:px-12"
+      className="relative w-full overflow-hidden bg-[#f1e9e1]"
     >
-      {/* Subtle Ambient Warm Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 right-0 h-[500px] w-[500px] rounded-full bg-[#927965]/[0.07] blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 left-0 h-[450px] w-[450px] rounded-full bg-[#927965]/[0.06] blur-3xl"
-      />
+      {/* Editorial heading */}
+      <div className="mx-auto flex w-full flex-col justify-between gap-6 px-5 pb-10 pt-16 sm:px-8 sm:pb-12 sm:pt-20 lg:flex-row lg:items-end lg:px-14 lg:pb-14 lg:pt-24">
+        <div>
+          <p className="mb-5 flex items-center gap-3 text-[10px] uppercase tracking-[0.3em] text-[#927965] sm:text-xs">
+            <span className="h-px w-9 bg-[#927965]" />
+            Beyond the photographs
+          </p>
 
-      <div className="relative mx-auto max-w-[1500px]">
-        {/* Section Header with Staggered Entrance */}
-        <div
-          className={`mb-12 flex flex-col justify-between gap-6 border-b border-[#33251f]/15 pb-8 transition-all duration-1000 ease-out md:mb-16 md:flex-row md:items-end ${
-            isVisible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-          }`}
-        >
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-3">
-              <span className="h-px w-8 bg-[#927965]" />
-              <p className="text-xs uppercase tracking-[0.3em] text-[#927965]">
-                Stories to remember
+          <h2
+            id="stories-heading"
+            className="font-serif text-4xl leading-[1.08] tracking-tight text-[#33251f] sm:text-5xl md:text-6xl lg:text-7xl"
+          >
+            Your stories,
+            <br />
+            <span className="italic text-[#927965]">
+              beautifully preserved.
+            </span>
+          </h2>
+        </div>
+
+        <p className="max-w-sm text-sm leading-7 text-[#79695e] lg:pb-2 lg:text-right">
+          Some moments deserve more than a memory. Discover our photographs
+          and films, created to be experienced again and again.
+        </p>
+      </div>
+
+      {/* Full-width photographic showcase */}
+      <div className="grid w-full grid-cols-1 md:grid-cols-2">
+        {showcaseItems.map((item, index) => (
+          <Link
+            key={item.title}
+            href={item.link}
+            target={item.external ? "_blank" : undefined}
+            rel={item.external ? "noopener noreferrer" : undefined}
+            aria-label={`${item.linkLabel}: ${item.title}`}
+            className="group relative block min-h-[420px] overflow-hidden bg-[#33251f] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white sm:min-h-[520px] lg:min-h-[650px]"
+          >
+            {/* CMS thumbnail */}
+            <Image
+              src={item.image}
+              alt={item.alt}
+              fill
+              sizes="(max-width: 767px) 100vw, 50vw"
+              unoptimized={!isOptimizablePublicImage(item.image)}
+              priority={index === 0}
+              className="object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.06]"
+            />
+
+            {/* Cinematic overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-black/10 transition-all duration-700 group-hover:from-black/80 group-hover:via-black/30" />
+
+            {/* Hover content */}
+            <div
+              className="
+                absolute inset-x-6 bottom-8 z-10
+                translate-y-5 opacity-0
+                transition-all duration-500 ease-out
+                group-hover:translate-y-0 group-hover:opacity-100
+                group-focus-visible:translate-y-0 group-focus-visible:opacity-100
+                max-sm:translate-y-0 max-sm:opacity-100
+                sm:inset-x-10 sm:bottom-12
+                lg:inset-x-12 lg:bottom-14
+              "
+            >
+              <h3 className="font-serif text-4xl leading-none tracking-tight text-white sm:text-5xl lg:text-6xl">
+                {item.title}
+              </h3>
+
+              <p className="mt-4 max-w-md text-xs leading-6 text-white/80 sm:text-sm">
+                {item.description}
               </p>
+
+              <span className="mt-6 inline-flex items-center gap-3 border-b border-white/70 pb-2 text-[10px] uppercase tracking-[0.22em] text-white">
+                {item.linkLabel}
+                <ArrowUpRight size={16} strokeWidth={1.5} />
+              </span>
             </div>
 
-            <h2
-              id="stories-heading"
-              className="mt-4 font-serif text-4xl leading-tight tracking-tight text-[#33251f] sm:text-5xl md:text-6xl"
-            >
-              Moments worth <span className="italic text-[#927965]">reliving</span>
-            </h2>
-          </div>
-
-          <p className="max-w-md text-sm leading-7 text-[#79695e] md:text-right">
-            Browse our wedding albums and films, and revisit the celebrations
-            we have had the privilege of documenting.
-          </p>
-        </div>
-
-        {/* 3D Interactive Cards Grid */}
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10 lg:gap-12">
-          {showcaseItems.map((item, index) => (
-            <ShowcaseTiltCard
-              key={item.title}
-              item={item}
-              index={index}
-              isVisible={isVisible}
-            />
-          ))}
-        </div>
+            {/* Subtle divider */}
+            {index === 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute right-0 top-0 hidden h-full w-px bg-white/20 md:block"
+              />
+            )}
+          </Link>
+        ))}
       </div>
     </section>
   );

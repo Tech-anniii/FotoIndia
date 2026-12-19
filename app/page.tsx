@@ -117,7 +117,7 @@ export default function HomePage() {
       <HeroSection />
 
 
-
+      {/* Navbar BELOW HERO */}
       <Header belowHero />
 
       {/* INTRODUCTION */}

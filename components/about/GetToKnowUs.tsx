@@ -39,6 +39,7 @@ export default function GetToKnowUs() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     if (!("IntersectionObserver" in window)) {
       setVideoReady(true);

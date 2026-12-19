@@ -90,17 +90,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <ConditionalSiteFooter />
 
         <a
-          href="#main-content"
+          href="/"
           className="absolute left-[-10000px] top-4 z-[60] rounded-lg bg-white px-4 py-3 font-semibold text-black shadow-xl focus-visible:left-4"
         >
           Skip to content
         </a>
-
         <Header />
         {children}
         <Footer />
