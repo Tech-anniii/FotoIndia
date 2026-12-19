@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -68,8 +67,9 @@ export default async function AlbumsPage() {
           </h1>
 
           <p className="mx-auto mt-7 max-w-xl text-sm leading-8 text-[#79695e] sm:text-base">
-            Every couple has a story worth remembering. Explore the celebrations,
-            emotions and little moments we have captured through our lens.
+            Every couple has a story worth remembering. Explore the
+            celebrations, emotions and little moments we have captured through
+            our lens.
           </p>
         </div>
       </section>
@@ -109,9 +109,14 @@ export default async function AlbumsPage() {
                       {album.coverImage ? (
                         <Image
                           src={album.coverImage}
-                          alt={album.coverAlt || `${album.coupleNames} wedding album`}
+                          alt={
+                            album.coverAlt ||
+                            `${album.coupleNames} wedding album`
+                          }
                           fill
-                          unoptimized={!isOptimizablePublicImage(album.coverImage)}
+                          unoptimized={
+                            !isOptimizablePublicImage(album.coverImage)
+                          }
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
                         />
