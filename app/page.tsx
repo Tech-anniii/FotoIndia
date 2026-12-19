@@ -18,6 +18,8 @@ import {
 import Introduction from "@/components/Introduction";
 import AlbumsFilmsSection from "@/components/AlbumsFilmsSection";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "FotoIndia | Professional Photographers in Bengaluru",
   description:

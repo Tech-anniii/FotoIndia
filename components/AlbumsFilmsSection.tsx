@@ -8,82 +8,89 @@ import { getCoupleAlbums } from "@/lib/supabase/albums";
 import { getFeaturedFilm, getFilms } from "@/lib/supabase/films";
 import { isOptimizablePublicImage } from "@/lib/public-service-image";
 
-const showcaseItems = [
-  {
-    eyebrow: "Wedding photography",
-    title: "Albums",
-    subtitle: "Browse photographs from the celebrations we have covered.",
-    link: "/albums",
-    linkLabel: "Visit the albums",
-    meta: "Curated Galleries",
-    icon: Images,
-    image: "/images/hero.png",
-    imagePosition: "center",
-  },
-  {
-    eyebrow: "Wedding films",
-    title: "Films",
-    subtitle: "Watch wedding celebrations and the people who shared them.",
-    link: "/films",
-    linkLabel: "Explore the films",
-    meta: "Cinematic Stories",
-    icon: Film,
-    image: "https://img.youtube.com/vi/l_f6tv691SU/maxresdefault.jpg",
-    imagePosition: "center",
-  },
-];
+import type { CoupleAlbum, Film } from "@/lib/cms-types";
 
-type ShowcaseItem = (typeof showcaseItems)[number];
+const FALLBACK_ALBUM_IMAGE = "/images/hero.png";
+const FALLBACK_FILM_IMAGE = "/images/hero.png";
 
-function ShowcaseTiltCard({
-  item,
-  index,
-  isVisible,
-}: {
-  item: ShowcaseItem;
-  index: number;
-  isVisible: boolean;
-}) {
-  const cardRef = useRef<HTMLAnchorElement>(null);
-  const [transform, setTransform] = useState(
-    "perspective(1100px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)"
-  );
-  const [glare, setGlare] = useState({ x: 50, y: 50, opacity: 0 });
-  const Icon = item.icon;
+export default async function AlbumsFilmsSection() {
+  let selectedAlbum: CoupleAlbum | null = null;
+  let selectedFilm: Film | null = null;
 
-  function handleMouseMove(e: React.MouseEvent<HTMLAnchorElement>) {
-    const el = cardRef.current;
-    if (!el) return;
+  try {
+    const supabase = await createClient();
 
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const [albumsResult, featuredFilmResult, filmsResult] =
+      await Promise.allSettled([
+        getCoupleAlbums(supabase, true),
+        getFeaturedFilm(supabase),
+        getFilms(supabase, true),
+      ]);
 
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
+    // Albums are already ordered by sort_order in the CMS query.
+    if (albumsResult.status === "fulfilled") {
+      selectedAlbum =
+        albumsResult.value.find((album) => album.coverImage?.trim()) ?? null;
+    } else {
+      console.error("Unable to load homepage albums.", albumsResult.reason);
+    }
 
-    // Gentle, refined 3D tilt (max ~4.5deg)
-    const rotateX = ((y - centerY) / centerY) * -4.5;
-    const rotateY = ((x - centerX) / centerX) * 4.5;
+    // Prefer the homepage featured film.
+    if (featuredFilmResult.status === "fulfilled") {
+      selectedFilm = featuredFilmResult.value;
+    } else {
+      console.error(
+        "Unable to load homepage featured film.",
+        featuredFilmResult.reason,
+      );
+    }
 
-    setTransform(
-      `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(
-        2
-      )}deg) scale3d(1.015, 1.015, 1.015)`
-    );
-    setGlare({
-      x: (x / rect.width) * 100,
-      y: (y / rect.height) * 100,
-      opacity: 1,
-    });
+    // If no featured film exists, use the first published film.
+    if (!selectedFilm && filmsResult.status === "fulfilled") {
+      selectedFilm =
+        filmsResult.value.find((film) => film.thumbnailUrl?.trim()) ??
+        filmsResult.value[0] ??
+        null;
+    }
+  } catch (error) {
+    console.error("Unable to load albums and films section.", error);
   }
 
-  function handleMouseLeave() {
-    setTransform(
-      "perspective(1100px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)"
-    );
-    setGlare((prev) => ({ ...prev, opacity: 0 }));
-  }
+  const albumImage =
+    selectedAlbum?.coverImage || FALLBACK_ALBUM_IMAGE;
+
+  const filmImage =
+    selectedFilm?.thumbnailUrl ||
+    (selectedFilm?.youtubeVideoId
+      ? `https://img.youtube.com/vi/${selectedFilm.youtubeVideoId}/hqdefault.jpg`
+      : FALLBACK_FILM_IMAGE);
+
+  const showcaseItems = [
+    {
+      title: "Albums",
+      description:
+        selectedAlbum?.description ||
+        "Every photograph holds a feeling. Explore the celebrations, emotions and beautiful moments we've captured.",
+      link: "/albums",
+      linkLabel: "Explore albums",
+      image: albumImage,
+      alt:
+        selectedAlbum?.coverAlt ||
+        selectedAlbum?.coupleNames ||
+        "FotoIndia wedding album",
+    },
+    {
+      title: "Films",
+      description:
+        selectedFilm?.description ||
+        "The laughter, the promises, the little details. Relive your most meaningful moments through film.",
+      link: selectedFilm?.youtubeUrl || "/films",
+      linkLabel: "Watch films",
+      image: filmImage,
+      alt: selectedFilm?.title || "FotoIndia wedding film",
+      external: Boolean(selectedFilm),
+    },
+  ];
 
   return (
     <section
